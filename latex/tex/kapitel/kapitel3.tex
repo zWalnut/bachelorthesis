@@ -1,230 +1,62 @@
-\chapter{Einbinden von Grafiken, Sourcecode und Anforderungen}
-\label{Kap3}
+3.1 Ist-Analyse
 
-\section{Bilder}
+3.1.1 Überblick
 
-Natürlich können auch Grafiken und Bilder eingebunden werden, siehe z.\,B. \autoref{Kap2:NasaRover}. Hierbei ist zu beachten, dass \LaTeX{} die Bilder automatisch positioniert, sie also nicht zwingend an der Stelle erscheinen, an der sie im Quelltext vorkommen (man spricht hier von \enquote{floats}). Das ist vollkommen in Ordnung und im Sinne einer ausgeglichenen Typografie auch sinnvoll.
+Aktuell befinden sich die ca. 500 Sicherheitsrichtilinien ausschließlich in einem Ticketsystem [ANHANG: | Screenshot Policy Anzahl]. Hier wird jede "atomare" Sicherheitsrichtlinie als ein einzelnes Ticket behandelt. Über Makros werden diese Tickets dann zusätzlich in einem Wiki-System der Belegschaft bereitgestellt.
+Der Owner ist je Richtliniendokument unterschiedlich, jedoch genehmigt der Chief Information Security Office (CISO) die Richtlinien und das Review wird durch das GRC-Team durchgeführt.
+Review, Pflege und Bereitstellung der Sicherheitsrichtlinien hängt damit an zwei lose gekoppelten Systemen. Auch ist nicht klar, in wie fern
+die Tickets oder Wiki-Seiten der Sicherheitsrichtlinien in die Bereiche und Prozesse der Belegschaft integriert sind.
 
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=6cm]{kapitel3/nasa_rover}
-  \caption{Ein Nasa Rover}
-  \label{Kap2:NasaRover}
-\end{figure}
+3.1.2 Beobachtungen
 
-Man kann sich auch selbst ein Makro für das Einfügen von Bildern schreiben:
+Wie bereits erwähnt liegen die Sicherheitsrichtlinien in einem Ticketsystem vor. Von hier aus werden sie auf verschiedenste Wege in die Belegschaft
+getragen. Die zentrale Anlaufstelle für Sicherheitsrichtlinien, sowie die an die Belegschaft kommunizierte Quelle sind die Wiki-Seiten.
+Da die Sicherheitsrichtlinien jedoch nur per Makro in diese Wiki-Seiten eingebungen sind, sind einzelne Policies nur schwer aufzufinden. Entweder man weiß in welcher Übergeordneten Seite sich diese Policy befindet und nutzt dann eine Textsuche über "strg+f" oder man geht über die Wiki-Suche, welche jedoch alle verfügbaren Wiki-Seiten aus der gesamten Wiki-Landschaft durchsucht. Die Ergebnisse die man hier erhält sind wenig überraschend nicht sehr eindeutig oder hilfreich.
 
-\bild{kapitel3/modell_point_to_point}{6cm}{Point to Point}
+Der Aufbau der einzelnen Tickets bringt auch Probleme mit sich. Um später korrekt per Makro auf der Wiki-Seite eingebunden zu werden, werden einzelne Felder des Ticket-Systems verwendet. Nach diesen Feldern wird dann später im Makro sortiert. 
+Die beiden wichtigsten Felder für das Sortieren und Einbinden sind "Policy Name" und "Policy Section". Entgegen der Erwartung, dass "Policy Name" den Namen der Policy enthält, enthält das Feld stattdessen die "übergeordnete" Sicherheitsrichtlinie, wie z.B "User" für die gesamte "User Policy".
+"Policy Section" trägt Nummern, wie z.B 01.01.01, und legt die Hierarchie einzelner Policies in einer "übergeordneten" Richtlinie. So würde 01.01.01 im Policy Section Feld dafür sorgen, dass diese Policy die erste Policy im ersten Unterkapitel des ersten Kapitel ist. Die darauffolgende Policie würde in diesem Feld dann 01.01.02 tragen.
 
-\begin{sidewaysfigure}
- \includegraphics[width=22cm]{kapitel3/ws-wsdl20-fehler}
-  \caption{Sehr große Grafiken kann man drehen, damit sie auf die Seite passen}
-  \label{Kap2:wsdl-fehler}
-\end{sidewaysfigure}
+Hier gibt es nun mehrere Probleme. Zum einen ist das Feld ein Freitext-Feld. So kann alles beliebige in dieses Feld reingeschrieben werden, überprüft wird dies nicht. Fällt es bei einem Review nicht auf oder ändert jemand dieses Feld einfach so, gibt es keinen Mechanismus der diesen Fehler auffängt. Das Resultat wäre, dass die Policy dann schlitweg einfach nicht mehr in der Wiki-Seite angezeigt wird, da sie nicht mehr filterbar ist.
+Ebenso entstehen Probleme, so bald eine Policy an einer bestimmten Stelle ergänzt oder entfernt wird. So müssen alle nachfolgenden Policy Tickets ebenfalls angepasst werden, damit die korrekte Reihenfolge auf der Wiki-Seite wieder dargestellt wird. 
 
-Möchte man verhindern, dass Bilder in ein anderes Kapitel rutschen, steht der Befehl \verb+\clearpage+ zur Verfügung, der \LaTeX{} zwingt, alle bis dahin definierten \textit{floats} (Bilder, Tabellen, Formeln etc.) auszugeben.
+Diese Sortierungsmethodik hat in der Vergangenheit schon für Probleme gesorgt. Eine Umstellung des internen Feldnamens des System sorgte dafür, dass alle Sortierungen kaputt gingen. Die Lösung war das manuelle durchgehen der Makros auf den einzelnen Seiten um wieder nach den korrekten Feldern zu sortieren.
 
-\clearpage % Alle Bilder, die bisher kamen ausgeben
+Es gibt Policies, welche zwischen mehreren Sicherheitsrichtlinien geteilt werden. Diese Tickets haben im "Policy Name" - Feld, dann jede Policy Seite auf der sie eingebungen werden sollen. Ebenso haben diese eine "Policy Section". Diese Section kann jedoch nur einmal gesetzt werden und resultiert darin, dass diese bestimmte Policy in jeder Richtlinie immer an der gleichen Stelle ist. Im aktuellen Fall ist dies vertretbar, da es sehr generische Policies sind, jedoch kann dies in der Zukunft nicht garantiert werden.
 
+Auch gibt es sogenannte "Glossary"-Einträge, welche verwendeten Fachbegriffe in den Sicherheitsrichtlinien genauer definieren oder erklären, so dass die Policies für die gesamte Belegschaft verständlich sind. Diese Glossary Einträge befinden sich im selben Ticketsystem, im gleichen Projekt. Somit teilen sie sich die Identifikatoren der Policies. So kann SECPOL-123 eine Sicherheitsrichtlinie sein oder aber auch ein Glossary Eintrag der etwas definiert. Gekennzeichnet wird dies nur über "Tags" im Ticketsystem.
+Normale Policies haben "Policy Requirement", wohingegen Glossary Einträge den Tag "Glossary" haben.
+Das Glossary ist eine eigene Seite im Wiki-System, auf der alle Tickets mit dem Glossary-Tag angezeigt werden.
+Neben den Policies und Glossary-Einträgen befinden sich in derselben Ticketqueue auch die einzelnen Controls der ISO 27001. Diese haben keine "Policy Section", und ihr Requirement lautet "ISO27001:2022 – Information security controls (…)", in der Klammer steht die jeweilige Kategorie, z. B. "technological controls". Eine Verknüpfung dieser Controls mit den Policies besteht nicht.
 
-\section{Formelsatz}
+Jede Wiki-Seite (eine pro Sicherheitsrichtlinie) besitzt einen Metadaten-Kopf. Dieser ist ein Makro des Wiki-Systems. Hier befinden sich Informationen über das Dokument, wie z.B der Owner, die Version, Dokumentenstatus, sowie letztes Review-Datum und nächstes Review Datum. Diese Metadaten gehören immer auf Dokumentenebene. Ein Dokument ist in diesem Fall eine Zusammenführung mehrerer atomarer Policies aus den einzelnen Tickets in eine strukturierte und thematisch gebündelte Ansicht. Aktuell gibt es 16 einzelne Sicherheitsrichtlinien bzw. Dokumente der einzelnen Sicherheitsrichtlinien, sowie ein Glossary.
 
-Eine Formel gefällig? Mitten im Text $a_2 = \sqrt{x^3}$ oder als eigener Absatz (siehe \autoref{Formel}):
+3.1.3 Maschinenlesbarkeit und Bereitstellung
 
-\begin{equation}
-\begin{bmatrix}
-   1 &  4 &  2 \\
-   4 &  0 & -3
-\end{bmatrix}
-        \cdot
-\begin{bmatrix}
-   1 &  1 &  0 \\
-  -2 &  3 &  5 \\
-   0 &  1 &  4
-\end{bmatrix}
-       {=}
-\begin{bmatrix}
-  -7 &  15 &  28 \\
-   4 &   1 & -12
-\end{bmatrix}
-\label{Formel}
-\end{equation}
+Aktuell liegen alle Policies nur im Ticketssystem. Hier liegt der Policytext als Freitext in einem Feld des Tickets. 
+Über die API bzw über den verfügbaren MCP des Ticketsystems ist es möglich die Tickets zu lesen. Jedoch erhält man hier alle Informationen des Tickets. So muss man zunächst nach den relevnten Feldern filtern, bis man das gewünschte Ergebnis bekommt. Um die Informationen aus dem Wiki-System zu erhalten muss man den gleichen Weg gehen.
 
-Wenn Ihre Formel zu breit für eine Zeile wird, können Sie sie mithilfe der \texttt{split}-Umgebung und einem doppelten Backslash (\verb+\\+) umbrechen.
+Für eine mögliche automatische Auswertung oder Einbindung der Policies in ein bestehendes oder zukünftiges Projekt benötigt man außerdem maschinenprüfbare Werte. Diese existieren aktuell nicht. Konkrete Vorgaben sind nur im Freitext der Policies enthalten und erfordern dadurch mehr Aufwand diese zu extrahieren. Um relevante Policies herauszufinden, welche für ein konkretes Team oder Vorhaben wichtig sind, gibt es auch keine Möglichkeit. Hier ist man auf Erfahrung, manuelles Nachlesen oder Nachfragen angewiesen, ob einzelne Polciies auf einen zutreffen. Es gibt bereits eine Unterteilung von Teams und Bereichen in Rollen, wie z.B BUILD und RUN, die definieren was dieses Team macht. Ein BUILD Team ist für das "bauen" bzw. entwickeln von Software zuständig, währen ein RUN Team dann zuständig ist für laufende Software/Anwendungen. Eine Zuordnung der Policies zu solchen Rollen bzw zu Verantwortungen gibt es nicht. 
 
-\begin{equation}
-\label{eq:4}
-\begin{split}
-\mathbf{F}_{{eigen}}=\sqrt[3]{\coprod_{i=1}^{3} \lambda_{i}},
-\frac{\lambda_{1}-\lambda_{3}}{\lambda_{1}},
-\frac{\lambda_{2}-\lambda_{3}}{\lambda_{1}},
-\frac{\lambda_{3}}{\lambda_{1}} \\-
-\sum_{i=1}^{3} \lambda_{i} \log \left(\lambda_{i}\right),
-\frac{\lambda_{1}-\lambda_{2}}{\lambda_{1}}
-\end{split}
-\end{equation}
+Für schnellere teaminterne Auswertungen, die das ISMS betreffen, fehlt ebenfalls ein konkretes "Compliance Mapping", welches die Policies den einzelnen Standards oder Gesetzen zuordnet, denen das Unternehmen unterliegt. Bei einem Audit, z. B. nach ISO 27001, werden einzelne Controls aus Anhang A abgefragt. Wie ein Control umgesetzt werden soll, müssen die Teams selbst im Annex oder auf einer Dokumentationsseite nachlesen, auf der die gesamte ISO 27001 abgelegt ist. Dort stehen jedoch nur die Anforderungen, nicht welche Policy sie abdeckt. Somit ist es nicht möglich, automatisch auszuwerten, welche Standards durch die Policies abgedeckt werden.
 
-Sie können Formelelemente auch am Gleichheitszeichen ausrichten, hierzu dient die \texttt{align}-Umgebung:
+Eine gezielte Bereitstellung für KI-Anwendungen oder andere Werkzeuge zur Automatisierung gibt es demnach aktuell nicht.
 
-\begin{align}
-2x - 5y &=  8 \\
-3x + 92y &=  -12
-\end{align}
+3.1.4 Review-Prozess
 
-Wollen Sie keine Nummerierung der Formeln, ergänzen Sie einfach einen \texttt{*} bei den Namen der Umgebungen, d.\,h. Sie verwenden \texttt{equation*} oder \texttt{align*}.
+Das Review der einzelnen Policies findet direkt im Ticketsystem statt. Hierzu wurden einige Mechanismen im Ticketssystem eingestellt um dies zu ermöglichen.
+Für ein Review wird ein Subtask erstellt mit dem Type "Policy Revision". Dieses Ticket wird automatisch mit dem Inhalt der zu überprüfenden Policy befüllt und erhält zusätzlich ein "Proposal" Feld. Hier wird der Änderungsvorschlag hinterlegt. Oftmals werden aber Drafts schon zuvor in seperaten Dokumenten erstellt. So hat jeder beteiligte seine eigenen Änderungen uneinsehbar für andere, bis dieser Vorschlag in das Ticket eingetragen wird. 
+Diskussionen zur Änderung wird direkt im Ticket in den Kommentaren geführt. Wurde sich geeinigt, so wird dies entweder in den Kommentaren festgehalten oder mit einem Label "OK".
 
-\begin{equation*}
-\begin{bmatrix}
-   1 &  4 &  2 \\
-   4 &  0 & -3
-\end{bmatrix}
-        \cdot
-\begin{bmatrix}
-   1 &  1 &  0 \\
-  -2 &  3 &  5 \\
-   0 &  1 &  4
-\end{bmatrix}
-       {=}
-\begin{bmatrix}
-  -7 &  15 &  28 \\
-   4 &   1 & -12
-\end{bmatrix}
-\end{equation*}
+Bevor die Policies jedoch freigegeben werden, werden alle Änderungen in einem Changelog zusammengefasst. Diesen erhält der CISO, der seine finale Freigabe erteilt. Nach der Freigabe des CISO werden alle Policy-Revision Tickets geschlossen mit entweder "Accepted" oder "Declined". Wird der Status zu "Accepted" geändert, so wird das Proposal-Feld automatisch in das "Parent-Ticket" übernommen und "überschreibt" den alten Policy-Text.
 
-\section{Zahlendarstellung und Angabe von Einheiten}
-Zahlen und Einheiten können wie folgt angegeben werden: 
+Der Changelog wird manuell anhand eines Exports aller aktiven Policy-Revision Tickets gemacht. Der Export wird einmal visuell aufgewertet, damit die Änderungen direct sichtbar sind. Der Changelog wird dann zusätzlich auch der Belegschaft kommuniziert und auf einer Wiki-Seite als PDF bereitgestellt.
 
-\begin{tabular}{|l|l|}
-	\hline
-	\textbf{Befehl} & \textbf{Ausgabe}  \\\hline
-	\verb*|\num{123}| & \num{123} \\
-	\verb*|\num{1234}| &	\num{1234} \\
-	\verb*|\num{12345}| &	\num{12345} \\
-	\verb*|\num{0.123}| &	\num{0.123} \\
-	\verb*|\num{0,12345}| &	\num{0,1234} \\
-	\verb*|\num{.12345}| &	\num{.12345} \\
-	\verb*|\num{3.45d-4}| &	\num{3.45d-4} \\
-	\verb*|\num{-e10}| &	\num{-e10} \\
-	\verb*|\qty[per-mode=symbol]{2.8}{\giga\byte\per\second}| & \qty[per-mode = symbol]{2.8}{\giga\byte\per\second}\\
-	\verb*|\qty[per-mode=fraction]{2.8}{\giga\byte\per\second}| & \qty[per-mode = fraction]{2.8}{\giga\byte\per\second}\\
-	\verb*|\qty[mode=text]{2.8}{\giga\byte\per\second}| & \qty[mode = text]{2.8}{\giga\byte\per\second}\\\hline
-\end{tabular}
+Nach abgeschlossenem Policy-Review werden manuell die Daten in den Metadaten der einzelnen Dokumente angepasst.
 
-\vspace*{0.75cm}
+3.1.5 Einbindung und Nutzung der Policies
 
-Listen können ebenfalls mit Einheiten versehen werden:\\ \verb*|\qtylist{10;30;45}{\giga\byte\per\second}| liefert die Ausgabe: \qtylist{10;30;45}{\giga\byte\per\second}. 
-
-Bereiche können mit dem Befehl \verb*|\qtyrange{10}{30}{\giga\byte\per\second}| ausgegeben werden. \qtyrange{10}{30}{\giga\byte\per\second}
-
-
-\section{Sourcecode}
-
-Man kann mit Latex auch ganz toll Sourcecode in den Text aufnehmen.
-
-\subsection{Aus einer Datei}
-
-\lstinputlisting[firstline=2,                 % Erste anzuzeigende Zeile aus der Datei
-                 language=Java,               % Programmmiersprache (für Highlighting)
-                 caption={Crypter-Interface}, % Beschriftung
-                 label=lst:CrypterInterface]  % Label (für Referenzen)
-                 {\srcloc/Crypter.java}       % Pfad zur Datei, die angezeigt wird
-
-Mit Zeilennummern
-
-\lstinputlisting[numbers=left,                % Mit Zeilennummern auf der linken Seite
-                 firstline=10,                % Erste anzuzeigende Zeile aus der Datei
-                 lastline=15,                 % Letzte anzuzeigende Zeile aus der Datei
-                 language=Java,               % Programmmiersprache (für Highlighting)
-                 caption={Crypter},           % Beschriftung
-                 label=lst:CrypterInterface2] % Label (für Referenzen)
-                 {\srcloc/Crypter.java}       % Pfad zur Datei, die angezeigt wird
-
-
-\subsection{Inline}
-
-\begin{lstlisting}[language=Java,caption=Methode checkKey()]
-    /**
-     * Testet den Schlüssel auf Korrektheit: Er muss mindestens die Länge 1
-     * haben und darf nur Zeichen von A-Z enthalten.
-     *
-     * @param key zu testender Schlüssel
-     * @throws CrypterException wenn der Schlüssel nicht OK ist.
-     */
-    protected void checkKey(Key key) throws CrypterException {
-
-        // Passt die Länge?
-        if (key.getKey().length == 0) {
-            throw new CrypterException("Der Schlüssel muss mindestens " +
-                    "ein Zeichen lang sein");
-        }
-
-        checkCharacters(key.getKey(), ALPHABET);
-    }
-\end{lstlisting}
-
-
-\section{Anforderungen}
-
-Anforderungen im Format des Volere"=Templates (Snowcards) \autocite{Volere} können per Makro eingefügt werden. Das Label wird automatisch mit der Nummer erstellt, d.\,h. Sie können auf die Tabelle mit dieser referenzieren (siehe \autoref{F52}).
-
-\snowcard % Snowcard einbinden 
-   {F52} % Nummer des Requirements
-   {F} % Art
-   {Hoch} % Priorität
-   {User Authentifizierung} % Titel
-   {Interview mit Abteilungsleiter} % Herkunft (Optional)
-   {F12} % Konflikte (Optional)
-   {Der Benutzer ist in der Lage sich über seinen
-    Benutzernamen und sein Passwort am System anzumelden} % Beschreibung
-   {Ein Benutzer kann sich mit seinem firmenweiten Benutzernamen und
-   Passwort über die Anmeldemaske anmelden und hat Zugriff auf die
-   Funktionen des Systems} % Fit-Kriterium (Optional)
-   {Benutzerhandbuch des Altsystems} % Material (Optional)
-
-Ebenso können Sie nicht"=funktionale Anforderungen mit Hilfe von Quality Attribute Scenarios (vgl. \autoref{NF11}) darstellen. Zu Details siehe \autocite{Barbacci2003}.
-
-\qas % Quality-Attribute Scenario einbinden (Anpassungen in titelblatt.tex)
-   {NF11} % Nummer des Requirements
-   {Hoch} % Priotität
-   {Performance des Jahresabschlusses} % Titel
-   {Endbenutzer} % Quelle
-   {Startet einen Jahresabschluss} % Stimulus
-   {Buchhaltungssystem} % Artefakt
-   {Das System befindet sich im normalen Betriebszustand} % Umgebung
-   {Jahresabschluss ist durchgeführt und kann als PDF abgerufen werden} % Antwort
-   {10 Minuten} % Antwort-Maß
-
-Die Abgrenzung von funktionalen und nicht-funktionalen Anforderungen ist nicht immer einfach und bereitet manchen Studierenden Probleme. Als Hilfestellung kann die von der ISO25010 \autocite{ISO25010} zur Verfügung gestellte Liste dienen, siehe \autoref{kapitel3/iso25010}.
-
-\bild{kapitel3/iso25010}{14cm}{Qualitätsmodell für Software-Produkte nach ISO25010}
-
-\citeauthor{Bass2021} listen in \autocite{Bass2021} eine ähnliche Liste von Kategorien für nicht-funktionalen Anforderungen auf, die ebenfalls als Richtschnur dienen kann. Diese sind:
-
-\begin{itemize}
-  \item \textit{Verfügbarkeit} \textit{(availability)} -- umfasst Zuverlässigkeit (reliability), Robustheit (robustness), Fehlertoleranz (fault tolerance) und Skalierbarkeit (scalability)
-  \item \textit{Anpassbarkeit} \textit{(modifiability)}, umfasst Wartbarkeit (maintainability), Verständlichkeit (understandability) und Portabilität (portability).
-  \item \textit{Performanz} \textit{(performance)}
-  \item \textit{Sicherheit} \textit{(security)}
-  \item \textit{Testbarkeit} \textit{(testability)}
-  \item \textit{Bedienbarkeit} \textit{(usability)}
-\end{itemize}
-
-
-\chapter{Track Changes - Manuelle Änderungsmarkierung}
-In diesem Dokument können Track Changes \chreplaced[id=B1]{verwendet}{aktiviert und benutzt} werden\\ (\lstinline|\chreplaced[id=B1]{verwendet}{aktiviert und benutzt}|). Durch die ID können die Anmerkungen \chdeleted[id=B2]{einem} dem Autor zugeordnet werden (\verb|\chdeleted[id=B2]{einem}|). B1 steht für die erste betreuende Person und B2 für die zweite. Ergänzungen in einem Satz wie beispielsweise in diesem Satz \chadded[id=B1]{gibt es} kein Verb können über \lstinline|\chadded[id=B2]{gibt es}| hinzugefügt werden.  
-
-Es ist ebenfalls möglich Textteile \chhighlight[id=B1]{hervorzuheben} mit dem Befehl \\ \lstinline|\chhighlight[id=B1]{hervorzuheben}|. Zudem können Kommentare\chcomment[id=B2]{das ist mein Kommentar} über den Befehl \lstinline|\chcomment[id=B2]{das ist mein Kommentar}| hinzugefügt werden.
-
-
-Das Verzeichnis zur Ausgabe aller Änderungen erfolgt über das Flag \lstinline|tc| in der docinfo.tex. Dieser Befehl ist vor der Abgabe unbedingt auf \lstinline|notc| zu ändern.
-
-Weitere Informationen zu der Nutzung des Paketes finden Sie unter: \url{https://ctan.org/pkg/changes?lang=de}
-
-\listofchanges[style=list, title=To Do's, show=all]
-
-
-
-
-
-
-
+Die Policies liegen heute im Endeffekt als eine große Liste vor, die jeder Mitarbeiter lesen soll. In der Einarbeitungszeit wird darauf hingewiesen und es gibt ebenfalls eine "Information Security Basics" Schulung, die jeder Mitarbeiter absolvieren muss. Hier werden alle grundlegenden Sachen abgefragt.
+Jedoch soll jeder Mitarbeiter alle der ca. 500 Policies zumindest einmal gelesen haben, auch, wenn diese für ihn gar nicht relevant sind. Eine Auswahl nach Relevanz oder Bereich gibt es aktuell nicht. Durchsuchbarkeit der Policies ist ebenfalls nicht gut, wie bereits zuvor genauer erklärt.
+Ebenso ist nicht bekannt ob und wie die Organisation tatsächlich mit den Policies arbeitet bzw. diese in ihre Arbeit integriert. 
+Der einzigen Stand hierzu wird nur in jährlichen internen und externen Audits festgestellt, nicht kontinuierlich.
