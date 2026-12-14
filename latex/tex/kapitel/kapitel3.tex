@@ -1,62 +1,138 @@
-3.1 Ist-Analyse
+\chapter{Problemstellung und Anforderungsanalyse}
+\label{kap:problemstellung}
 
-3.1.1 Überblick
+\section{Ist-Zustand: aktuelle Policy-Ablage und ihre Grenzen}
+\label{kap:ist-zustand}
 
-Aktuell befinden sich die ca. 500 Sicherheitsrichtilinien ausschließlich in einem Ticketsystem [ANHANG: | Screenshot Policy Anzahl]. Hier wird jede "atomare" Sicherheitsrichtlinie als ein einzelnes Ticket behandelt. Über Makros werden diese Tickets dann zusätzlich in einem Wiki-System der Belegschaft bereitgestellt.
-Der Owner ist je Richtliniendokument unterschiedlich, jedoch genehmigt der Chief Information Security Office (CISO) die Richtlinien und das Review wird durch das GRC-Team durchgeführt.
-Review, Pflege und Bereitstellung der Sicherheitsrichtlinien hängt damit an zwei lose gekoppelten Systemen. Auch ist nicht klar, in wie fern
+\subsection{Überblick}
+\label{sec:ist-ueberblick}
+
+Aktuell befinden sich die ca.\ 500 Sicherheitsrichtlinien ausschließlich in einem Ticketsystem
+% TODO: Name fehlt (Screenshot Policy Anzahl)
+(siehe Anhang~\ref{AnhangC}% TODO: Label fehlt (AnhangC)
+).
+Hier wird jede \enquote{atomare} Sicherheitsrichtlinie als ein einzelnes Ticket behandelt.
+Über Makros werden diese Tickets dann zusätzlich in einem Wiki-System der Belegschaft bereitgestellt.
+Der Owner ist je Richtliniendokument unterschiedlich, jedoch genehmigt der \ac{ciso} die Richtlinien und das Review wird durch das \ac{grc}-Team durchgeführt.
+Review, Pflege und Bereitstellung der Sicherheitsrichtlinien hängt damit an zwei lose gekoppelten Systemen.
+Auch ist nicht klar, in wie fern
 die Tickets oder Wiki-Seiten der Sicherheitsrichtlinien in die Bereiche und Prozesse der Belegschaft integriert sind.
 
-3.1.2 Beobachtungen
+\subsection{Beobachtungen}
+\label{sec:beobachtungen}
 
-Wie bereits erwähnt liegen die Sicherheitsrichtlinien in einem Ticketsystem vor. Von hier aus werden sie auf verschiedenste Wege in die Belegschaft
-getragen. Die zentrale Anlaufstelle für Sicherheitsrichtlinien, sowie die an die Belegschaft kommunizierte Quelle sind die Wiki-Seiten.
-Da die Sicherheitsrichtlinien jedoch nur per Makro in diese Wiki-Seiten eingebungen sind, sind einzelne Policies nur schwer aufzufinden. Entweder man weiß in welcher Übergeordneten Seite sich diese Policy befindet und nutzt dann eine Textsuche über "strg+f" oder man geht über die Wiki-Suche, welche jedoch alle verfügbaren Wiki-Seiten aus der gesamten Wiki-Landschaft durchsucht. Die Ergebnisse die man hier erhält sind wenig überraschend nicht sehr eindeutig oder hilfreich.
+Wie bereits erwähnt liegen die Sicherheitsrichtlinien in einem Ticketsystem vor.
+Von hier aus werden sie auf verschiedenste Wege in die Belegschaft
+getragen.
+Die zentrale Anlaufstelle für Sicherheitsrichtlinien, sowie die an die Belegschaft kommunizierte Quelle sind die Wiki-Seiten.
+Da die Sicherheitsrichtlinien jedoch nur per Makro in diese Wiki-Seiten eingebungen sind, sind einzelne Policies nur schwer aufzufinden.
+Entweder man weiß in welcher Übergeordneten Seite sich diese Policy befindet und nutzt dann eine Textsuche über \texttt{strg+f} oder man geht über die Wiki-Suche, welche jedoch alle verfügbaren Wiki-Seiten aus der gesamten Wiki-Landschaft durchsucht.
+Die Ergebnisse die man hier erhält sind wenig überraschend nicht sehr eindeutig oder hilfreich.
 
-Der Aufbau der einzelnen Tickets bringt auch Probleme mit sich. Um später korrekt per Makro auf der Wiki-Seite eingebunden zu werden, werden einzelne Felder des Ticket-Systems verwendet. Nach diesen Feldern wird dann später im Makro sortiert. 
-Die beiden wichtigsten Felder für das Sortieren und Einbinden sind "Policy Name" und "Policy Section". Entgegen der Erwartung, dass "Policy Name" den Namen der Policy enthält, enthält das Feld stattdessen die "übergeordnete" Sicherheitsrichtlinie, wie z.B "User" für die gesamte "User Policy".
-"Policy Section" trägt Nummern, wie z.B 01.01.01, und legt die Hierarchie einzelner Policies in einer "übergeordneten" Richtlinie. So würde 01.01.01 im Policy Section Feld dafür sorgen, dass diese Policy die erste Policy im ersten Unterkapitel des ersten Kapitel ist. Die darauffolgende Policie würde in diesem Feld dann 01.01.02 tragen.
+Der Aufbau der einzelnen Tickets bringt auch Probleme mit sich.
+Um später korrekt per Makro auf der Wiki-Seite eingebunden zu werden, werden einzelne Felder des Ticket-Systems verwendet.
+Nach diesen Feldern wird dann später im Makro sortiert.
+Die beiden wichtigsten Felder für das Sortieren und Einbinden sind \enquote{Policy Name} und \enquote{Policy Section}.
+Entgegen der Erwartung, dass \enquote{Policy Name} den Namen der Policy enthält, enthält das Feld stattdessen die \enquote{übergeordnete} Sicherheitsrichtlinie, wie \zb{} \enquote{User} für die gesamte \enquote{User Policy}.
+\enquote{Policy Section} trägt Nummern, wie \zb{} 01.01.01, und legt die Hierarchie einzelner Policies in einer \enquote{übergeordneten} Richtlinie.
+So würde 01.01.01 im Policy Section Feld dafür sorgen, dass diese Policy die erste Policy im ersten Unterkapitel des ersten Kapitel ist.
+Die darauffolgende Policie würde in diesem Feld dann 01.01.02 tragen.
 
-Hier gibt es nun mehrere Probleme. Zum einen ist das Feld ein Freitext-Feld. So kann alles beliebige in dieses Feld reingeschrieben werden, überprüft wird dies nicht. Fällt es bei einem Review nicht auf oder ändert jemand dieses Feld einfach so, gibt es keinen Mechanismus der diesen Fehler auffängt. Das Resultat wäre, dass die Policy dann schlitweg einfach nicht mehr in der Wiki-Seite angezeigt wird, da sie nicht mehr filterbar ist.
-Ebenso entstehen Probleme, so bald eine Policy an einer bestimmten Stelle ergänzt oder entfernt wird. So müssen alle nachfolgenden Policy Tickets ebenfalls angepasst werden, damit die korrekte Reihenfolge auf der Wiki-Seite wieder dargestellt wird. 
+Hier gibt es nun mehrere Probleme.
+Zum einen ist das Feld ein Freitext-Feld.
+So kann alles beliebige in dieses Feld reingeschrieben werden, überprüft wird dies nicht.
+Fällt es bei einem Review nicht auf oder ändert jemand dieses Feld einfach so, gibt es keinen Mechanismus der diesen Fehler auffängt.
+Das Resultat wäre, dass die Policy dann schlitweg einfach nicht mehr in der Wiki-Seite angezeigt wird, da sie nicht mehr filterbar ist.
+Ebenso entstehen Probleme, so bald eine Policy an einer bestimmten Stelle ergänzt oder entfernt wird.
+So müssen alle nachfolgenden Policy Tickets ebenfalls angepasst werden, damit die korrekte Reihenfolge auf der Wiki-Seite wieder dargestellt wird.
 
-Diese Sortierungsmethodik hat in der Vergangenheit schon für Probleme gesorgt. Eine Umstellung des internen Feldnamens des System sorgte dafür, dass alle Sortierungen kaputt gingen. Die Lösung war das manuelle durchgehen der Makros auf den einzelnen Seiten um wieder nach den korrekten Feldern zu sortieren.
+Diese Sortierungsmethodik hat in der Vergangenheit schon für Probleme gesorgt.
+Eine Umstellung des internen Feldnamens des System sorgte dafür, dass alle Sortierungen kaputt gingen.
+Die Lösung war das manuelle durchgehen der Makros auf den einzelnen Seiten um wieder nach den korrekten Feldern zu sortieren.
 
-Es gibt Policies, welche zwischen mehreren Sicherheitsrichtlinien geteilt werden. Diese Tickets haben im "Policy Name" - Feld, dann jede Policy Seite auf der sie eingebungen werden sollen. Ebenso haben diese eine "Policy Section". Diese Section kann jedoch nur einmal gesetzt werden und resultiert darin, dass diese bestimmte Policy in jeder Richtlinie immer an der gleichen Stelle ist. Im aktuellen Fall ist dies vertretbar, da es sehr generische Policies sind, jedoch kann dies in der Zukunft nicht garantiert werden.
+Es gibt Policies, welche zwischen mehreren Sicherheitsrichtlinien geteilt werden.
+Diese Tickets haben im \enquote{Policy Name}-Feld, dann jede Policy Seite auf der sie eingebungen werden sollen.
+Ebenso haben diese eine \enquote{Policy Section}.
+Diese Section kann jedoch nur einmal gesetzt werden und resultiert darin, dass diese bestimmte Policy in jeder Richtlinie immer an der gleichen Stelle ist.
+Im aktuellen Fall ist dies vertretbar, da es sehr generische Policies sind, jedoch kann dies in der Zukunft nicht garantiert werden.
 
-Auch gibt es sogenannte "Glossary"-Einträge, welche verwendeten Fachbegriffe in den Sicherheitsrichtlinien genauer definieren oder erklären, so dass die Policies für die gesamte Belegschaft verständlich sind. Diese Glossary Einträge befinden sich im selben Ticketsystem, im gleichen Projekt. Somit teilen sie sich die Identifikatoren der Policies. So kann SECPOL-123 eine Sicherheitsrichtlinie sein oder aber auch ein Glossary Eintrag der etwas definiert. Gekennzeichnet wird dies nur über "Tags" im Ticketsystem.
-Normale Policies haben "Policy Requirement", wohingegen Glossary Einträge den Tag "Glossary" haben.
+Auch gibt es sogenannte \enquote{Glossary}-Einträge, welche verwendeten Fachbegriffe in den Sicherheitsrichtlinien genauer definieren oder erklären, so dass die Policies für die gesamte Belegschaft verständlich sind.
+Diese Glossary Einträge befinden sich im selben Ticketsystem, im gleichen Projekt.
+Somit teilen sie sich die Identifikatoren der Policies.
+So kann \texttt{SECPOL-123} eine Sicherheitsrichtlinie sein oder aber auch ein Glossary Eintrag der etwas definiert.
+Gekennzeichnet wird dies nur über \enquote{Tags} im Ticketsystem.
+Normale Policies haben \enquote{Policy Requirement}, wohingegen Glossary Einträge den Tag \enquote{Glossary} haben.
 Das Glossary ist eine eigene Seite im Wiki-System, auf der alle Tickets mit dem Glossary-Tag angezeigt werden.
-Neben den Policies und Glossary-Einträgen befinden sich in derselben Ticketqueue auch die einzelnen Controls der ISO 27001. Diese haben keine "Policy Section", und ihr Requirement lautet "ISO27001:2022 – Information security controls (…)", in der Klammer steht die jeweilige Kategorie, z. B. "technological controls". Eine Verknüpfung dieser Controls mit den Policies besteht nicht.
+Neben den Policies und Glossary-Einträgen befinden sich in derselben Ticketqueue auch die einzelnen Controls der \ac{iso}~27001.
+Diese haben keine \enquote{Policy Section}, und ihr Requirement lautet \enquote{ISO27001:2022 -- Information security controls (\ldots)}, in der Klammer steht die jeweilige Kategorie, \zb{} \enquote{technological controls}.
+Eine Verknüpfung dieser Controls mit den Policies besteht nicht.
 
-Jede Wiki-Seite (eine pro Sicherheitsrichtlinie) besitzt einen Metadaten-Kopf. Dieser ist ein Makro des Wiki-Systems. Hier befinden sich Informationen über das Dokument, wie z.B der Owner, die Version, Dokumentenstatus, sowie letztes Review-Datum und nächstes Review Datum. Diese Metadaten gehören immer auf Dokumentenebene. Ein Dokument ist in diesem Fall eine Zusammenführung mehrerer atomarer Policies aus den einzelnen Tickets in eine strukturierte und thematisch gebündelte Ansicht. Aktuell gibt es 16 einzelne Sicherheitsrichtlinien bzw. Dokumente der einzelnen Sicherheitsrichtlinien, sowie ein Glossary.
+Jede Wiki-Seite (eine pro Sicherheitsrichtlinie) besitzt einen Metadaten-Kopf.
+Dieser ist ein Makro des Wiki-Systems.
+Hier befinden sich Informationen über das Dokument, wie \zb{} der Owner, die Version, Dokumentenstatus, sowie letztes Review-Datum und nächstes Review Datum.
+Diese Metadaten gehören immer auf Dokumentenebene.
+Ein Dokument ist in diesem Fall eine Zusammenführung mehrerer atomarer Policies aus den einzelnen Tickets in eine strukturierte und thematisch gebündelte Ansicht.
+Aktuell gibt es 16 einzelne Sicherheitsrichtlinien bzw.\ Dokumente der einzelnen Sicherheitsrichtlinien, sowie ein Glossary.
 
-3.1.3 Maschinenlesbarkeit und Bereitstellung
+\subsection{Maschinenlesbarkeit und Bereitstellung}
+\label{sec:maschinenlesbarkeit}
 
-Aktuell liegen alle Policies nur im Ticketssystem. Hier liegt der Policytext als Freitext in einem Feld des Tickets. 
-Über die API bzw über den verfügbaren MCP des Ticketsystems ist es möglich die Tickets zu lesen. Jedoch erhält man hier alle Informationen des Tickets. So muss man zunächst nach den relevnten Feldern filtern, bis man das gewünschte Ergebnis bekommt. Um die Informationen aus dem Wiki-System zu erhalten muss man den gleichen Weg gehen.
+Aktuell liegen alle Policies nur im Ticketssystem.
+Hier liegt der Policytext als Freitext in einem Feld des Tickets.
+Über die \ac{api} bzw über den verfügbaren \ac{mcp} des Ticketsystems ist es möglich die Tickets zu lesen.
+Jedoch erhält man hier alle Informationen des Tickets.
+So muss man zunächst nach den relevnten Feldern filtern, bis man das gewünschte Ergebnis bekommt.
+Um die Informationen aus dem Wiki-System zu erhalten muss man den gleichen Weg gehen.
 
-Für eine mögliche automatische Auswertung oder Einbindung der Policies in ein bestehendes oder zukünftiges Projekt benötigt man außerdem maschinenprüfbare Werte. Diese existieren aktuell nicht. Konkrete Vorgaben sind nur im Freitext der Policies enthalten und erfordern dadurch mehr Aufwand diese zu extrahieren. Um relevante Policies herauszufinden, welche für ein konkretes Team oder Vorhaben wichtig sind, gibt es auch keine Möglichkeit. Hier ist man auf Erfahrung, manuelles Nachlesen oder Nachfragen angewiesen, ob einzelne Polciies auf einen zutreffen. Es gibt bereits eine Unterteilung von Teams und Bereichen in Rollen, wie z.B BUILD und RUN, die definieren was dieses Team macht. Ein BUILD Team ist für das "bauen" bzw. entwickeln von Software zuständig, währen ein RUN Team dann zuständig ist für laufende Software/Anwendungen. Eine Zuordnung der Policies zu solchen Rollen bzw zu Verantwortungen gibt es nicht. 
+Für eine mögliche automatische Auswertung oder Einbindung der Policies in ein bestehendes oder zukünftiges Projekt benötigt man außerdem maschinenprüfbare Werte.
+Diese existieren aktuell nicht.
+Konkrete Vorgaben sind nur im Freitext der Policies enthalten und erfordern dadurch mehr Aufwand diese zu extrahieren.
+Um relevante Policies herauszufinden, welche für ein konkretes Team oder Vorhaben wichtig sind, gibt es auch keine Möglichkeit.
+Hier ist man auf Erfahrung, manuelles Nachlesen oder Nachfragen angewiesen, ob einzelne Polciies auf einen zutreffen.
+Es gibt bereits eine Unterteilung von Teams und Bereichen in Rollen, wie \zb{} \enquote{BUILD} und \enquote{RUN}, die definieren was dieses Team macht.
+Ein \enquote{BUILD} Team ist für das \enquote{bauen} bzw.\ entwickeln von Software zuständig, währen ein \enquote{RUN} Team dann zuständig ist für laufende Software/Anwendungen.
+Eine Zuordnung der Policies zu solchen Rollen bzw zu Verantwortungen gibt es nicht.
 
-Für schnellere teaminterne Auswertungen, die das ISMS betreffen, fehlt ebenfalls ein konkretes "Compliance Mapping", welches die Policies den einzelnen Standards oder Gesetzen zuordnet, denen das Unternehmen unterliegt. Bei einem Audit, z. B. nach ISO 27001, werden einzelne Controls aus Anhang A abgefragt. Wie ein Control umgesetzt werden soll, müssen die Teams selbst im Annex oder auf einer Dokumentationsseite nachlesen, auf der die gesamte ISO 27001 abgelegt ist. Dort stehen jedoch nur die Anforderungen, nicht welche Policy sie abdeckt. Somit ist es nicht möglich, automatisch auszuwerten, welche Standards durch die Policies abgedeckt werden.
+Für schnellere teaminterne Auswertungen, die das \ac{isms} betreffen, fehlt ebenfalls ein konkretes \enquote{Compliance Mapping}, welches die Policies den einzelnen Standards oder Gesetzen zuordnet, denen das Unternehmen unterliegt.
+Bei einem Audit, \zb{} nach \ac{iso}~27001, werden einzelne Controls aus Anhang~A abgefragt.
+Wie ein Control umgesetzt werden soll, müssen die Teams selbst im Annex oder auf einer Dokumentationsseite nachlesen, auf der die gesamte \ac{iso}~27001 abgelegt ist.
+Dort stehen jedoch nur die Anforderungen, nicht welche Policy sie abdeckt.
+Somit ist es nicht möglich, automatisch auszuwerten, welche Standards durch die Policies abgedeckt werden.
 
-Eine gezielte Bereitstellung für KI-Anwendungen oder andere Werkzeuge zur Automatisierung gibt es demnach aktuell nicht.
+Eine gezielte Bereitstellung für \ac{ki}-Anwendungen oder andere Werkzeuge zur Automatisierung gibt es demnach aktuell nicht.
 
-3.1.4 Review-Prozess
+\subsection{Review-Prozess}
+\label{sec:review-prozess}
 
-Das Review der einzelnen Policies findet direkt im Ticketsystem statt. Hierzu wurden einige Mechanismen im Ticketssystem eingestellt um dies zu ermöglichen.
-Für ein Review wird ein Subtask erstellt mit dem Type "Policy Revision". Dieses Ticket wird automatisch mit dem Inhalt der zu überprüfenden Policy befüllt und erhält zusätzlich ein "Proposal" Feld. Hier wird der Änderungsvorschlag hinterlegt. Oftmals werden aber Drafts schon zuvor in seperaten Dokumenten erstellt. So hat jeder beteiligte seine eigenen Änderungen uneinsehbar für andere, bis dieser Vorschlag in das Ticket eingetragen wird. 
-Diskussionen zur Änderung wird direkt im Ticket in den Kommentaren geführt. Wurde sich geeinigt, so wird dies entweder in den Kommentaren festgehalten oder mit einem Label "OK".
+Das Review der einzelnen Policies findet direkt im Ticketsystem statt.
+Hierzu wurden einige Mechanismen im Ticketssystem eingestellt um dies zu ermöglichen.
+Für ein Review wird ein Subtask erstellt mit dem Type \enquote{Policy Revision}.
+Dieses Ticket wird automatisch mit dem Inhalt der zu überprüfenden Policy befüllt und erhält zusätzlich ein \enquote{Proposal} Feld.
+Hier wird der Änderungsvorschlag hinterlegt.
+Oftmals werden aber Drafts schon zuvor in seperaten Dokumenten erstellt.
+So hat jeder beteiligte seine eigenen Änderungen uneinsehbar für andere, bis dieser Vorschlag in das Ticket eingetragen wird.
+Diskussionen zur Änderung wird direkt im Ticket in den Kommentaren geführt.
+Wurde sich geeinigt, so wird dies entweder in den Kommentaren festgehalten oder mit einem Label \enquote{OK}.
 
-Bevor die Policies jedoch freigegeben werden, werden alle Änderungen in einem Changelog zusammengefasst. Diesen erhält der CISO, der seine finale Freigabe erteilt. Nach der Freigabe des CISO werden alle Policy-Revision Tickets geschlossen mit entweder "Accepted" oder "Declined". Wird der Status zu "Accepted" geändert, so wird das Proposal-Feld automatisch in das "Parent-Ticket" übernommen und "überschreibt" den alten Policy-Text.
+Bevor die Policies jedoch freigegeben werden, werden alle Änderungen in einem Changelog zusammengefasst.
+Diesen erhält der \ac{ciso}, der seine finale Freigabe erteilt.
+Nach der Freigabe des \ac{ciso} werden alle Policy-Revision Tickets geschlossen mit entweder \enquote{Accepted} oder \enquote{Declined}.
+Wird der Status zu \enquote{Accepted} geändert, so wird das Proposal-Feld automatisch in das \enquote{Parent-Ticket} übernommen und \enquote{überschreibt} den alten Policy-Text.
 
-Der Changelog wird manuell anhand eines Exports aller aktiven Policy-Revision Tickets gemacht. Der Export wird einmal visuell aufgewertet, damit die Änderungen direct sichtbar sind. Der Changelog wird dann zusätzlich auch der Belegschaft kommuniziert und auf einer Wiki-Seite als PDF bereitgestellt.
+Der Changelog wird manuell anhand eines Exports aller aktiven Policy-Revision Tickets gemacht.
+Der Export wird einmal visuell aufgewertet, damit die Änderungen direct sichtbar sind.
+Der Changelog wird dann zusätzlich auch der Belegschaft kommuniziert und auf einer Wiki-Seite als \ac{pdf} bereitgestellt.
 
 Nach abgeschlossenem Policy-Review werden manuell die Daten in den Metadaten der einzelnen Dokumente angepasst.
 
-3.1.5 Einbindung und Nutzung der Policies
+\subsection{Einbindung und Nutzung der Policies}
+\label{sec:einbindung-nutzung}
 
-Die Policies liegen heute im Endeffekt als eine große Liste vor, die jeder Mitarbeiter lesen soll. In der Einarbeitungszeit wird darauf hingewiesen und es gibt ebenfalls eine "Information Security Basics" Schulung, die jeder Mitarbeiter absolvieren muss. Hier werden alle grundlegenden Sachen abgefragt.
-Jedoch soll jeder Mitarbeiter alle der ca. 500 Policies zumindest einmal gelesen haben, auch, wenn diese für ihn gar nicht relevant sind. Eine Auswahl nach Relevanz oder Bereich gibt es aktuell nicht. Durchsuchbarkeit der Policies ist ebenfalls nicht gut, wie bereits zuvor genauer erklärt.
-Ebenso ist nicht bekannt ob und wie die Organisation tatsächlich mit den Policies arbeitet bzw. diese in ihre Arbeit integriert. 
+Die Policies liegen heute im Endeffekt als eine große Liste vor, die jeder Mitarbeiter lesen soll.
+In der Einarbeitungszeit wird darauf hingewiesen und es gibt ebenfalls eine \enquote{Information Security Basics} Schulung, die jeder Mitarbeiter absolvieren muss.
+Hier werden alle grundlegenden Sachen abgefragt.
+Jedoch soll jeder Mitarbeiter alle der ca.\ 500 Policies zumindest einmal gelesen haben, auch, wenn diese für ihn gar nicht relevant sind.
+Eine Auswahl nach Relevanz oder Bereich gibt es aktuell nicht.
+Durchsuchbarkeit der Policies ist ebenfalls nicht gut, wie bereits zuvor genauer erklärt.
+Ebenso ist nicht bekannt ob und wie die Organisation tatsächlich mit den Policies arbeitet bzw.\ diese in ihre Arbeit integriert.
 Der einzigen Stand hierzu wird nur in jährlichen internen und externen Audits festgestellt, nicht kontinuierlich.
