@@ -137,14 +137,60 @@ Durchsuchbarkeit der Policies ist ebenfalls nicht gut, wie bereits zuvor genauer
 Ebenso ist nicht bekannt ob und wie die Organisation tatsächlich mit den Policies arbeitet bzw.\ diese in ihre Arbeit integriert.
 Der einzigen Stand hierzu wird nur in jährlichen internen und externen Audits festgestellt, nicht kontinuierlich.
 
+\section{Zusammenfassung der Ist-Analyse}
+\label{sec:zusammenfassung-ist-analyse}
+
+Die Ist-Analyse zeigt, dass die Sicherheitsrichtlinien zwar vollständig vorliegen, jedoch einige Probleme in ihrer Pflege und Nutzung auftreten.
+Die Struktur der Policies hängt an Freitextfeldern, die weder aktiv geprüft werden noch Änderungen robust abbilden. Eine fehlerhafte Änderung fällt nicht direkt auf.
+Der Review-Prozess verteilt sich auf das Ticketsystem und separate, einzelne Dokumente der Mitwirkenden, wodurch ein gezieltes und strukturiertes Zusammenarbeiten
+nicht direkt möglich ist.
+Der Changelog wird nach einem Review manuell erstellt. Einen Fehler im Filter oder das Vergessen einer Änderungen im Changelog wird nur schwer entdeckt.
+Die Policies selbst sind nur als Freitext im Ticket verfügbar. Es gibt keine Tags für Rollen- oder Standardzuordnungen.
+Die Belegschaft erhält die Sicherheitsrichtlinien schließlich als eine große Liste bzw. als mehrere Wikiseiten.
+Aus diesen Befunden werden im Folgenden das Ziel der Arbeit und die Anforderungen abgeleitet.
+
 \section{Zielsetzung und Abgrenzung}
 \label{sec:zielsetzung}
+
+Langfristig soll ein Team mit wenigen Fragen zu seinem Vorhaben ermitteln können, welche der aktuell rund 500 Policies für das Vorhaben gelten.
+Ein Handbuch für bestimmte Rollen und Bereiche soll ebenfalls existieren, so dass ein neuer Mitarbeiter nicht alle rund 500 Policies einmal lesen soll, sondern nur noch ein ausgewähltes Subset, welches für seine Arbeit relevant ist.
+Ebenso soll es möglich sein, technische Policies automatisiert gegen Konfigurationen zu prüfen. Besonders für technische Policies könnte eine Policy-Engine, wie z.B AMPEL [QUELLE: the_policy_labs_project_contributors_ampel_nodate], verwendet werden.
+Dieses Zielbild ist die Richtung in die sich das Projekt entwickeln soll, jedoch nicht im Umfang der Arbeit.
+Man kann das ganze Projekt grob in vier Stufen unterteilen [ANHANG: | Bild der Stufen]:
+Stufe 0 ist der aktuelle Ist-Zustand, sie ist der Ausgangspunkt.
+
+Stufe 1 ist der Umfang dieser Arbeit. In dieser Arbeit wird das Grundgerüst für die folgenden Stufen gelegt. Sie umfasst das überführen der Policies in ein maschinenles- und nutzbares Datenmodell, einen Review- und Updateprozess in der neuen Umgebung, sowie die mögliche Bereitstellung der Policies für die Belegschaft. Zusätzlich wir in einem PoC exemplarisch eine Policy einer automatischen Prüfung unterzogen, um zu erforschen welches Potential dieses neue Datenmodell hat.
+
+Stufe 2 umfasst einen Fragebogen, welcher es ermöglicht ein Subset aus Policies zu bestimmen für ein bestimmtes Vorhaben, ein Handbuch pro relevanter Rolle und Bereich, so wie eine mögliche Datenbank mit Schnittstelle, um das automatisieren weiter zu vereinfachen und in die Prozesse einbinden zu können.
+
+Stufe 3 beschreibt die Ausführung durch Policy-Engines und die Einbindung in die Arbeit der Teams, sowie mögliche automatische Compliance-Checks. In Stufe 1 wird eine Policy exemplarisch getestet, wohingegen in Stufe 3 bereits den gesamten Bestand an Policies inkludiert.
+
+Das Ziel der Arbeit ist es daher, ein Format und einen Prozess zu entwickeln, die sowohl von Mensch als auch von Werkzeugen genutzt werden können, und an ausgewählten Richtliniendokumenten zu erproben. Nicht Gegenstand sind Stufe 2 und Stufe 3, weil sie auf dem Ergebnis dieser Arbeit aufbauen und Entscheidungen der Organisation fordern, die außerhalb des Umfangs liegen. Im Kapitel „Fazit und Ausblick“ werden diese weiter aufgegriffen.
 
 \section{Funktionale Anforderungen}
 \label{sec:funktionale-anforderungen}
 
+Die Anforderungen sind aus den Befunden der Ist-Analyse abgeleitet. Dadurch lässt sich jede Anforderung auf eine beobachtete Schwäche oder einen wichtigen Bestandteil des aktuellen Systems zurückführen [ANHANG: anforderungen-funktional | Tabelle der funktionalen Anforderungen]. Die Anforderungen sind technikneutral formuliert, damit sie später als Kriterien für die Umsetzung (Kapitel „Konzept und Lösungsansatz“) dienen können.
+Jede Anforderung erhält eine Kennung (V für Verwaltung und B für Bereitstellung), sowie eine Priorität (M für muss, S für Soll, K für kann) und ein Prüfkriterium.
+
+Anforderungen die zur Verwaltung gehören sind z.B, dass jede Änderung einer Policy versioniert und einer Person zuordenbar ist (V-01, V-03 [ANHANG: anforderungen-funktional | Tabelle der funktionalen Anforderungen]). Dies folgt aus der Beobachtung, dass ein akzeptierter Änderungsvorschlag den alten Policy-Text im Ticket überschreibt, sowie, dass es sichtbar ist, wer diese Änderung vollzogen hat.
+Eine weitere wichtige Anforderungen ist das automatische Erkennen von fehlerhaften Eingaben oder Formaten (V-11). Nicht hierzu zählen beispielsweise Rechtschreibung und Grammatik Überprüfung des Policy-Textes, sondern lediglich das einhalten des Vorgegebenen Formates, sowie erlaubte Werte.
+Zusätzlich muss jede Policy sichtbar sein (V-12), dies leitet sich aus dem Freitextfeld "Policy Section" ab, welche bei falscher Eingabe dazu führen kann, dass die Policy nicht mehr auf den Wikiseiten auftaucht.
+Zur Bereitstellung gehören beispielsweise die Lesbarkeit ohne technische Vorkenntnise (B-01), Suche und Filter (B-02), woei ein gezielter Zugriff für Werkzeuge (B-06).
+
 \section{Nicht-funktionale Anforderungen}
 \label{sec:nichtfunktionale-anforderungen}
 
+Neben den Funktionen stellt die Arbeit Anforderungen an Qualitäten des Ergebnisses. 
+Die Policies müssen in einem strukturierten Format vorliegen, das Programme ohne Sonderbehandlung auslesen (N-01). 
+Da sie in KI-Anwendungen genutzt werden sollen, ist außerdem relevant, dass Feldnamen und Begriffe einheitlich sind (N-02). 
+Policies sind Sicherheitsdokumente, deshalb dürfen Änderungen nicht unbemerkt erfolgen (N-04). 
+Zusätzlich sollen die Daten in offenen Formaten vorliegen, damit sie nicht an ein Produkt gebunden sind (N-06), und der Zustand der Daten muss sich jederzeit automatisiert prüfen lassen (N-07). [KI: Entwurf]
+
 \section{Bewertungsmaßstäbe}
 \label{sec:bewertungsmassstaebe}
+
+Zu jeder Anforderung ist ein Prüfkriterium festgelegt, das beschreibt, woran sich die Erfüllung ablesen lässt. 
+Die Bewertung erfolgt dreistufig: erfüllt, teilweise erfüllt oder nicht erfüllt, jeweils mit einem Beleg. 
+Je nach Anforderung kommen vier Nachweisarten zum Einsatz: Tests, etwa absichtlich fehlerhafte Dateien für das Prüfskript; das Durchspielen eines Ablaufs, etwa einer Beispieländerung durch den Review-Prozess mit Screenshots; Messungen, etwa des Verbrauchs an Tokens und der Zeit beim Abruf; und die Inspektion von Stichproben, etwa der wortgleichen Übernahme gegenüber der Quelle. 
+Für das Compliance-Beispiel wird das erwartete Ergebnis vorab festgelegt, sodass die Prüfung gegen einen Sollwert erfolgt. Die Evaluation orientiert sich an den Grundsätzen der Design Science Research [QUELLE: venable_feds_2016, hevner_design_2004]. Ihre Grenzen liegen darin, dass sie in einer Organisation anhand ausgewählter Richtliniendokumente und weniger Durchläufe stattfindet. Die Ergebnisse sind damit Hinweise auf die Eignung des Ansatzes und keine allgemeingültigen Belege. [KI: Entwurf]
