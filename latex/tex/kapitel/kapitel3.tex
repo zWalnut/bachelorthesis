@@ -9,8 +9,7 @@
 
 Aktuell befinden sich die ca.\ 500 Sicherheitsrichtlinien ausschließlich in einem Ticketsystem
 % TODO: Name fehlt (Screenshot Policy Anzahl)
-(siehe Anhang~\ref{AnhangC}% TODO: Label fehlt (AnhangC)
-).
+(siehe Anhang~\ref{AnhangB}).
 Hier wird jede \enquote{atomare} Sicherheitsrichtlinie als ein einzelnes Ticket behandelt.
 Über Makros werden diese Tickets dann zusätzlich in einem Wiki-System der Belegschaft bereitgestellt.
 Der Owner ist je Richtliniendokument unterschiedlich, jedoch genehmigt der \ac{ciso} die Richtlinien und das Review wird durch das \ac{grc}-Team durchgeführt.
@@ -171,12 +170,10 @@ Das Ziel der Arbeit ist es daher, ein Format und einen Prozess zu entwickeln, di
 \section{Funktionale Anforderungen}
 \label{sec:funktionale-anforderungen}
 
-Die Anforderungen sind aus den Befunden der Ist-Analyse abgeleitet. Dadurch lässt sich jede Anforderung auf eine beobachtete Schwäche oder einen wichtigen Bestandteil des aktuellen Systems zurückführen (siehe Anhang~\ref{anh:anforderungen-funktional}% TODO: Label fehlt (anh:anforderungen-funktional)
-). Die Anforderungen sind technikneutral formuliert, damit sie später als Kriterien für die Umsetzung (Kapitel~\ref{kap:konzept}) dienen können.
+Die Anforderungen sind aus den Befunden der Ist-Analyse abgeleitet. Dadurch lässt sich jede Anforderung auf eine beobachtete Schwäche oder einen wichtigen Bestandteil des aktuellen Systems zurückführen (siehe Anhang~\ref{anh:anforderungen-funktional}). Die Anforderungen sind technikneutral formuliert, damit sie später als Kriterien für die Umsetzung (Kapitel~\ref{kap:konzept}) dienen können.
 Jede Anforderung erhält eine Kennung (V für Verwaltung und B für Bereitstellung), sowie eine Priorität (M für muss, S für Soll, K für kann) und ein Prüfkriterium.
 
-Anforderungen die zur Verwaltung gehören sind \zb{}, dass jede Änderung einer Policy versioniert und einer Person zuordenbar ist (V-01, V-03 (siehe Anhang~\ref{anh:anforderungen-funktional}% TODO: Label fehlt (anh:anforderungen-funktional)
-)). Dies folgt aus der Beobachtung, dass ein akzeptierter Änderungsvorschlag den alten Policy-Text im Ticket überschreibt, sowie, dass es sichtbar ist, wer diese Änderung vollzogen hat.
+Anforderungen die zur Verwaltung gehören sind \zb{}, dass jede Änderung einer Policy versioniert und einer Person zuordenbar ist (V-01, V-03 (siehe Anhang~\ref{anh:anforderungen-funktional})). Dies folgt aus der Beobachtung, dass ein akzeptierter Änderungsvorschlag den alten Policy-Text im Ticket überschreibt, sowie, dass es sichtbar ist, wer diese Änderung vollzogen hat.
 Eine weitere wichtige Anforderungen ist das automatische Erkennen von fehlerhaften Eingaben oder Formaten (V-11). Nicht hierzu zählen beispielsweise Rechtschreibung und Grammatik Überprüfung des Policy-Textes, sondern lediglich das einhalten des Vorgegebenen Formates, sowie erlaubte Werte.
 Zusätzlich muss jede Policy sichtbar sein (V-12), dies leitet sich aus dem Freitextfeld \enquote{Policy Section} ab, welche bei falscher Eingabe dazu führen kann, dass die Policy nicht mehr auf den Wikiseiten auftaucht.
 Zur Bereitstellung gehören beispielsweise die Lesbarkeit ohne technische Vorkenntnise (B-01), Suche und Filter (B-02), woei ein gezielter Zugriff für Werkzeuge (B-06).

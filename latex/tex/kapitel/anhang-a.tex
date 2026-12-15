@@ -1,9 +1,97 @@
-\chapter{Style-Guide und Glossar}
-\label{AnhangA}
+% KI-Hilfsmittelverzeichnis (Anhang), Entwurf Stand 15.12.2026
+% Benötigt: longtable, array, url (oder hyperref). Als Anhang einbinden (nach \appendix).
+% Offene Angaben sind mit \textbf{[TODO: ...]} markiert und vor Abgabe zu ersetzen.
 
-% Ein PDF-Dokument laden und in dieses Dokument einbinden
+\chapter{KI-Hilfsmittelverzeichnis}
+\label{anh:ki-verzeichnis}
 
-\includepdf[pages=-        % Alle Seiten des Dokumentes einbinden
-           ,scale=.8      % Seiten verkleinern, damit sie zum Layout passen
-           ,pagecommand={} % Layout des umgebenden Dokumentes belassen
-           ]{pdfs/style_guide.pdf}
+Die folgenden Verzeichnisse dokumentieren den Einsatz von KI-Systemen nach dem Leitfaden der Hochschule Mannheim (Stand 08.12.2025). Alle Entscheidungen, die Problemanalyse, das Konzept und die Auswahl stammen vom Verfasser. Die KI-Systeme dienten als Werkzeug für Umsetzung, Anregung und sprachliche Überarbeitung.
+
+\section{Verwendete Hilfsmittel}
+\label{anh:ki-hilfsmittel}
+
+\begin{longtable}{@{}p{0.27\textwidth}p{0.14\textwidth}p{0.20\textwidth}p{0.25\textwidth}@{}}
+\toprule
+\textbf{Hilfsmittel} & \textbf{Hersteller} & \textbf{Version} & \textbf{Webseite} \\
+\midrule
+\endhead
+Atlassian-MCP (\texttt{mcp-atlassian}, Community-Server, nur lesend; Werkzeug für den Zugriff, kein eigenes KI-System)
+  & sooperset (Open Source)
+  & 0.24.10 \textbf{[TODO: Version gegenprüfen]}
+  & \url{https://github.com/sooperset/mcp-atlassian} \\
+\addlinespace
+Claude (Chat)
+  & Anthropic
+  & Claude Sonnet 5.5 (Einstellung Medium)
+  & \url{https://claude.ai} \\
+\addlinespace
+Claude Code (Zugriff über das API-Gateway des Unternehmens)
+  & Anthropic
+  & Claude Code 2.1.348, Modell \texttt{claude-sonnet-4-6}
+  & \url{https://code.claude.com} \\
+\addlinespace
+Gemini bzw. Google-Suche mit KI-Antwort
+  & Google
+  & \textbf{[TODO: Version, falls ersichtlich]}
+  & \url{https://gemini.google.com} \\
+\addlinespace
+NotebookLM
+  & Google
+  & \textbf{[TODO: Stand bzw. Datum der Nutzung]}
+  & \url{https://notebooklm.google.com} \\
+\bottomrule
+\caption{Verwendete KI-Hilfsmittel (alphabetisch)}
+\label{tab:ki-hilfsmittel}
+\end{longtable}
+
+\section{Einsatz der KI-Systeme}
+\label{anh:ki-einsatz}
+
+\begin{longtable}{@{}p{0.19\textwidth}p{0.16\textwidth}p{0.55\textwidth}@{}}
+\toprule
+\textbf{Arbeitsschritt} & \textbf{Verwendete KI-Systeme} & \textbf{Beschreibung der Vorgehensweise (inkl. betroffene Teile)} \\
+\midrule
+\endhead
+Entwicklung von Ideen, Grundkonzeption, Strukturierung
+  & Claude (Chat), Gemini, NotebookLM
+  & Diskussion und Entwürfe als Anregung für Gliederung, Datenmodell (Aufbau der Policy-Dateien, Felder, Ordnerstruktur), Review-Prozess und Anforderungen samt Bewertungsmaßstäben. Alle Entscheidungen, die Problemanalyse und die Auswahl trifft der Verfasser. Betroffen: Gliederung, Kapitel 3 (Ist-Analyse, Zielsetzung, Anforderungen, Bewertungsmaßstäbe), Kapitel 4 und 5. Ein von Claude erstellter Rohentwurf diente als Anregung für die Abschnitte 3.2 bis 3.5. \textbf{[TODO: alte Gliederungsentwürfe aus NotebookLM und Gemini ergänzen, falls verwendet]} \\
+\addlinespace
+Literatursuche
+  & NotebookLM, Google-Suche mit KI-Antwort
+  & Vorschläge für Quellen zu Policy as Code, Standards, RAG, MCP und Design Science Research. Jede übernommene Quelle wurde vom Verfasser über Link oder DOI geprüft und gelesen \textbf{[TODO: nur stehen lassen, wenn zutreffend]}. Zur Form eines Literatureintrags (ISO 27001) wurde eine KI-Antwort der Google-Suche herangezogen. Betroffen: Kapitel 2 und 3 sowie das Literaturverzeichnis. \\
+\addlinespace
+Literaturanalyse
+  & \textbf{[TODO: NotebookLM?]}
+  & \textbf{[TODO: nur eintragen, wenn Quellen mit KI zusammengefasst oder ausgewertet wurden]} \\
+\addlinespace
+Datensammlung, Datenanalyse
+  & Claude Code, Atlassian-MCP
+  & Überführung der Policies aus Ticketsystem und Wiki in das Zielformat. Der Policytext wurde wortgleich übernommen. Die Ergebnisse wurden stichprobenartig geprüft \textbf{[TODO: Art der Prüfung ergänzen]}. Auswertung der Messungen im Experiment (Tokens, Zeit): \textbf{[TODO: ergänzen, wenn durchgeführt]}. Betroffen: Kapitel 5.1, 5.2 und 6. \\
+\addlinespace
+Generierung von Programmcode
+  & Claude Code
+  & Prüfskript für die YAML-Dateien, Skript zum Erzeugen der Webseite, Changelog, Skript für die Compliance-Prüfung \textbf{[TODO: ergänzen, sobald vorhanden]}. Agenten haben den Code geprüft. Der Verfasser hat die Befunde bewertet, über Änderungen entschieden und das Ergebnis getestet. Die Prompts stehen im Anhang. Betroffen: Kapitel 5.3 bis 5.6 und 6. \\
+\addlinespace
+Berechnungen
+  & ---
+  & \textbf{[TODO: keine, sonst ergänzen]} \\
+\addlinespace
+Formulierung, Übersetzung, Korrektur, Zusammenfassung von Texten
+  & Claude (Chat), Claude Code
+  & Sprachliche Überarbeitung eigener Texte (Rechtschreibung, Grammatik, Stil, Begriffskonsistenz). Inhalt, Aussagen und Argumentation stammen vom Verfasser. Betroffen: \textbf{[TODO: Kapitel eintragen]}. Der Prompt steht im Anhang. Passagen, die auf einem KI-Entwurf beruhen, sind im Text mit einer Fußnote gekennzeichnet. \\
+\addlinespace
+Formatierung in LaTeX
+  & Claude Code
+  & Überführung der fertigen Texte in das LaTeX-Format des Repositories (Überschriften, Verweise, Abkürzungen, Zitate), ohne den Wortlaut zu ändern. Der Prompt steht im Anhang. Betroffen: alle Kapitel. \\
+\addlinespace
+Erstellung von Grafiken
+  & \textbf{[TODO: offen]}
+  & \textbf{[TODO: eintragen, falls Abbildungen mit KI erzeugt werden]} \\
+\addlinespace
+Vorbereitung der Kolloquiumspräsentation
+  & \textbf{[TODO: offen]}
+  & \textbf{[TODO: später ergänzen]} \\
+\bottomrule
+\caption{Einsatz der KI-Systeme nach Arbeitsschritten}
+\label{tab:ki-einsatz}
+\end{longtable}
