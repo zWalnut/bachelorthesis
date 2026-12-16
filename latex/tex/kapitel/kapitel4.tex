@@ -1,8 +1,142 @@
 \chapter{Konzept und Lösungsansatz}
 \label{kap:konzept}
 
+Um den Übergang in ein neues System zu gewährleisten, ist es notwendig, ein Konzept zu entwickeln, das die Anforderungen
+an die Ablage, das Datenmodell, den Review- und den Update-Prozess, das Bereitstellungskonzept und den Automatisierungsansatz 
+für die Compliance-Prüfung berücksichtigt.
+In diesem Kapitel werden die einzelnen Aspekte des Konzepts detailliert beschrieben und begründet.
+
 \section{Ablagen-Evaluation (Alternativen und begründete Auswahl)}
 \label{sec:ablagen-evaluation}
+
+Um eine geeignete Ablage für die Policies zu finden, wurden verschiedene Alternativen evaluiert.
+Die Auswahlkriterien ergeben sich aus den bereits gestellten Anforderungen an das System.
+Zu den wichtigsten Anforderungen zählen die Versionierung (V-01) [ANHANG: anforderungen-funktional | Tabelle der funktionalen Anforderungen],
+ein Review mit Gegenüberstellung (V-02), Schutz und Freigabe (V-05), eine Quelle der Wahrheit (V-08) sowie die Maschinenlesbarkeit (N-01).
+Eine Ablage muss diese Anforderungen nativ erfüllen oder zumindest mit vertretbarem Eigenaufwand umsetzen können.
+Alternativen, die dies nicht leisten, scheiden aus und werden nicht weiter betrachtet.
+
+Zusätzlich zu diesen Hauptanforderungen wurden weitere Kriterien für den Vergleich herangezogen:
+Ablage und Abrufen der Policies, Datensicherheit, Aufwand der Bereitstellung für die Belegschaft, Exportmöglichkeiten,
+Pflege durch das Team, Abbildung der Datenstruktur, Eingabeprüfung, Changelog, Offenheit der Formate, Eigenaufwand für Aufbau und Betrieb sowie Kosten.
+Jedes Kriterium wurde von ++ (sehr gut erfüllt) bis -- (ungeeignet) bewertet. 
+Die vollständige Gegenüberstellung steht im Anhang [ANHANG: ablagen-bewertung | Tabelle der Bewertung der Ablagen]. 
+In den folgenden Abschnitten werden die jeweils wichtigsten Stärken und Schwächen der Kandidaten beschrieben.
+
+Folgende Annahmen beeinflussen die Bewertung der Ablagen:
+\begin{itemize}
+    \item Es gibt rund 500 Policies in 16 verschiedenen Richtliniendokumenten.
+    Diese sind innerhalb des Unternehmens nicht vertraulich, da sie für alle Mitarbeiter zugänglich und verbindlich sind.
+    Die Vertraulichkeit hat demnach intern kaum Gewicht, die Integrität (N-04) und Verfügbarkeit dagegen schon.
+    \item Jedes Richtliniendokument hat einen eigenen Verantwortlichen, der die Policies in diesem Dokument verantwortet.
+    Das Review wird jedoch zentral vom GRC-Team durchgeführt, das die Policies auf Einhaltung der Compliance prüft. Freigegeben
+    werden die Policies durch den CISO. Der Zugriff auf die Ablage ist demnach auf diese Beteiligten beschränkt und über Rollen
+    oder Gruppen geregelt (V-05). Im Ticketsystem kann aktuell jeder mit Schreibrecht etwas ändern, die Kontrolle hierzu ist nur organisatorisch.
+    \item Die Belegschaft greift nicht selbst auf die Ablage zu. Sie liest die einzelnen Dokumente auf einer Webseite, in einem PDF-Export oder
+    auf einer Wikiseite. Die ausgewählte Bereitstellung liest die Daten ein und zeigt sie an.
+    \item Eine Git-Plattform mit Merge- bzw. Pull-Requests ist im Unternehmen vorhanden.
+    \item Das bestehende Ticket- und Wikisystem ist die Ausgangslage und kein Kandidat für den neuen Ablageort. Als Gegenprobe wird lediglich ein Nachfolgesystem im Stil des heutigen Wikis betrachtet.
+\end{itemize}
+
+\subsection{Ablage-Kandidaten}
+\label{sec:ablage-kandidaten}
+
+Folgende Ablagen wurden evaluiert:
+\begin{itemize}
+    \item Git-Repository: Richtlinien als strukturierte YAML-Dateien in einem Repository. Review über Merge- bzw. Pull-Requests, 
+    Freigabe über Branches oder Tags. Bearbeitung über das Webinterface oder lokal mit Git-Client. 
+    \item Datenbank: Richtlinien und Metadaten als Datensätze, Pflege über eine eigene Oberfläche.
+    \item Mischung aus Git-Repository und Datenbank: Git-Repository als Quelle der Wahrheit, zusätzlich eine Datenbank als abgeleitete Leseansicht und Grundlage für eine API.
+    \item Kommerzielle Policy-Management-Lösung: Fertiges Produkt eines externen Anbieters für Governance, Risk und Compliance, in dem sich auch Richtlinien pflegen lassen.
+    \item Nachfolger des Ticket- und Wikisystems: Nachfolgesystem im Stil des heutigen Wikis. Dient als Gegenprobe, da ein neues System im selben Stil die Befunde der Ist-Analyse nicht zwingend löst.
+\end{itemize}
+
+\subsubsection{Git}
+\label{sec:git}
+
+Git als Ablage erfüllt alle wichtigen Anforderungen nativ.
+Die Versionierung ist der Kern von Git. Offene Textformate lassen sich in andere Formate, wie z.\,B.
+PDF oder JSON, exportieren.
+Ebenso verfügt Git über Merge- bzw. Pull-Requests und somit über einen integrierten Review-Prozess, der die Gegenüberstellung von Änderungen ermöglicht.
+Die Dateien lassen sich einfach in einer Ordnerstruktur ablegen. Zum Auslesen kann man neben dem lokalen Klonen des Repositories auch die Weboberfläche 
+benutzen, um einzelne Dateien herunterzuladen oder anzuschauen. Die Maschinenlesbarkeit der Richtlinien ergibt sich aus dem gewählten Format in der Ablage.
+Alle Änderungen sind an der Historie erkennbar und lassen sich auf einzelne Personen zurückführen.
+Durch den Branch-Schutz in Kombination mit Berechtigungen kann der Zugriff auf die Ablage geregelt werden.
+Die Bereitstellung der Richtlinien kann über eine statische Webseite erfolgen, die die Daten aus dem Repository einliest und anzeigt.
+Die größten Stärken von Git sind somit die native Versionierung und der Review-Prozess bei geringem Eigenaufwand.
+Eine Schwäche ist, dass Git den Inhalt der Dateien nicht prüft. Fehlende Pflichtfelder oder falsche Werte müssen durch ein Prüfskript erkannt werden. 
+Zudem hängen Verfügbarkeit und Integritätsschutz von der Git-Plattform und der Konfiguration des Branch-Schutzes ab.
+
+\subsubsection{Datenbank}
+\label{sec:datenbank}
+
+Eine Datenbank als Ablage erfüllt die Anforderungen größtenteils.
+Die Versionierung ist nicht nativ vorhanden, kann aber mit Eigenaufwand implementiert werden.
+Eine hohe Maschinenlesbarkeit ist gegeben, da die Daten bereits in einer strukturierten Form vorliegen.
+Ein Schema bildet zudem Hierarchien, Rollen und Pflichtfelder sauber ab.
+Die Konsistenz der Daten ist gewährleistet, da die Datenbank Transaktionen unterstützt.
+Eine Bereitstellung sowie ein Export sind durch eine einfache API möglich. 
+Der Zugriff auf die Datenbank kann über Rollen und Berechtigungen geregelt werden.
+Der größte Nachteil einer Datenbank ist, dass es keine nativen Review- und Freigabeprozesse gibt. Diese müssten eigenständig implementiert werden.
+Ebenso müsste für die Pflege der Richtlinien eine eigene Oberfläche entwickelt werden, die den Aufwand für die Implementierung und den Betrieb erhöht.
+
+\subsubsection{Mischung aus Git und Datenbank}
+\label{sec:mischung-git-datenbank}
+
+Die Mischung der beiden Ansätze verbindet die Versionierung sowie die Review- und Freigabeprozesse von Git mit der maschinenlesbaren Bereitstellung einer Datenbank.
+Die Richtlinien werden in einem Git-Repository gepflegt und versioniert und anschließend in eine Datenbank importiert, die als Leseansicht dient.
+Die Bereitstellung der Richtlinien erfolgt wie bei der Datenbank über eine API oder eine eigene Oberfläche.
+Das Risiko hierbei ist jedoch, dass die Daten in der Datenbank und die Daten aus Git auseinanderlaufen können. Dies kann besonders während eines aktiven Reviews vorkommen.
+Somit ist dies ein Risiko für V-08 (Quelle der Wahrheit) und N-04 (Integrität).
+Um eine solche Divergenz zu vermeiden, müssten automatische Prozesse implementiert werden, welche sicherstellen, dass die Datenbank jederzeit neu aus Git erzeugbar ist.
+Dieser zusätzliche Synchronisationsschritt sowie die zusätzliche Komplexität erhöhen den Aufwand.
+
+\subsubsection{Kommerzielle Policy-Management-Lösung}
+\label{sec:kommerzielle-policy-management-loesung}
+
+Kommerzielle Policy-Management-Lösungen oder GRC-Tools sind fertige Produkte von externen Anbietern.
+Im Unternehmen wurde eine solche Lösung bereits als Pilot für andere Zwecke getestet. Die Bewertung beruht auf den Erfahrungen mit dieser Lösung.
+Die Anforderungen an die Ablage werden größtenteils erfüllt. 
+Eine Versionierung sowie einfaches Anlegen und Exportieren von Richtlinien sind gegeben. Auch sind Review- und Freigabeprozesse nativ möglich.
+Die Maschinenlesbarkeit ist eingeschränkt über eine API möglich, jedoch ist hierbei die Datenstruktur nicht frei wählbar.
+Fehlen gewünschte Felder, Mechanismen oder Metadaten, so können diese nicht einfach hinzugefügt werden. Auch ist die Erweiterung der Daten nur beschränkt möglich.
+Da diese Lösung eine Software-as-a-Service-Lösung ist, liegen die Daten beim Anbieter und nicht im eigenen Unternehmen.
+Zwar sind die Sicherheitsrichtlinien intern nicht vertraulich, nach außen gelten jedoch andere Bestimmungen.
+Zudem bindet man sich an den Anbieter und muss Änderungen am Produkt mittragen.
+Der größte Nachteil sind jedoch die Kosten, die mit einer solchen SaaS-Lösung verbunden sind. 
+Alle anderen Alternativen verursachen keine zusätzlichen Kosten, da sie auf Systemen basieren, die im Unternehmen bereits betrieben werden.
+
+\subsubsection{Nachfolger des Ticket- und Wikisystems}
+\label{sec:nachfolger-ticket-wiki}
+
+Der Nachfolger des Ticket- und Wikisystems erfüllt die Anforderungen an die Ablage in gleichem Umfang wie die aktuelle Lösung.
+Die Policies lägen weiterhin als Fließtext vor und wären nur eingeschränkt maschinenlesbar. Auch die Hierarchie und die Metadaten wären nur begrenzt strukturiert abbildbar.
+Durch eine neue Implementierung des bestehenden Policy-Systems in einem neuen Wikisystem würden sich die in der Ist-Analyse beschriebenen Probleme somit nicht zwingend lösen.
+Dies ist daher keine geeignete Lösung.
+
+\subsection{Auswahl der Ablage}
+\label{sec:auswahl-ablage}
+
+Nach der Evaluation der verschiedenen Ablagen fiel die Wahl auf Git.
+Git erfüllt die wichtigsten Anforderungen, also Versionierung, Review mit Gegenüberstellung, Schutz und Freigabe sowie Maschinenlesbarkeit, nativ und mit dem geringsten Eigenaufwand.
+Zudem sind Git-Systeme im Unternehmen bereits vorhanden, sodass weder eine neue Implementierung noch zusätzliche Kosten anfallen.
+
+Die übrigen Alternativen fallen aus folgenden Gründen zurück:
+\begin{itemize}
+    \item Die Datenbank erfordert, dass Review- und Freigabeprozess, Versionierung sowie eine Pflegeoberfläche selbst entwickelt werden.
+    \item Die Mischung aus Git und Datenbank bringt zusätzlichen Synchronisationsaufwand mit und gefährdet die Quelle der Wahrheit (V-08), wenn Datenbank und Repository auseinanderlaufen.
+    \item Die kommerzielle Lösung verursacht Kosten, bindet an einen Anbieter und lässt die Datenstruktur nur eingeschränkt erweitern.
+    \item Der Nachfolger des Ticket- und Wikisystems würde die Befunde der Ist-Analyse größtenteils beibehalten.
+\end{itemize}
+
+Die Schwächen von Git lassen sich beherrschen. Ein Prüfskript erkennt fehlerhafte Metadaten bei jeder Änderung, und der Branch-Schutz stellt sicher, dass Änderungen nur über den Review-Prozess in den freigegebenen Bestand gelangen.
+Offen ist noch, auf welchem Weg der CISO Änderungen freigibt, beispielsweise über ein eigenes Konto in der Plattform.
+Die Entscheidung würde anders ausfallen, wenn viele Mitarbeitende ohne technische Vorkenntnisse Policies direkt bearbeiten sollen, wenn Leserechte pro Policy nötig wären oder wenn komplexe Abfragen den Alltag bestimmen.
+Dies ist nach heutigem Stand nicht der Fall.
+Eine Mischung aus Git und Datenbank ist als spätere Ausbaustufe nicht ausgeschlossen, falls Suche und Filter beim einfachen Einlesen der Dateien an Grenzen stoßen.
+Für den ersten Schritt in ein neues System sowie für den Umfang dieser Arbeit ist sie jedoch nicht geeignet.
+Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.
+[KI-ENTWURF: Claude Sonnet 5.5, Anthropic, 16.12.2026]
 
 \section{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping}
 \label{sec:datenmodell}
