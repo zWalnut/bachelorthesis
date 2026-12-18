@@ -2,7 +2,7 @@
 \label{kap:konzept}
 
 Um den Übergang in ein neues System zu gewährleisten, ist es notwendig, ein Konzept zu entwickeln, das die Anforderungen
-an die Ablage, das Datenmodell, den Review- und den Update-Prozess, das Bereitstellungskonzept und den Automatisierungsansatz 
+an die Ablage, das Datenmodell, den Review- und den Update-Prozess, das Bereitstellungskonzept und den Automatisierungsansatz
 für die Compliance-Prüfung berücksichtigt.
 In diesem Kapitel werden die einzelnen Aspekte des Konzepts detailliert beschrieben und begründet.
 
@@ -19,7 +19,7 @@ Alternativen, die dies nicht leisten, scheiden aus und werden nicht weiter betra
 Zusätzlich zu diesen Hauptanforderungen wurden weitere Kriterien für den Vergleich herangezogen:
 Ablage und Abrufen der Policies, Datensicherheit, Aufwand der Bereitstellung für die Belegschaft, Exportmöglichkeiten,
 Pflege durch das Team, Abbildung der Datenstruktur, Eingabeprüfung, Changelog, Offenheit der Formate, Eigenaufwand für Aufbau und Betrieb sowie Kosten.
-Jedes Kriterium wurde von ++ (sehr gut erfüllt) bis -- (ungeeignet) bewertet. 
+Jedes Kriterium wurde von $++$ (sehr gut erfüllt) bis $--$ (ungeeignet) bewertet.
 Die vollständige Gegenüberstellung steht im Anhang (siehe Anhang~\ref{anh:ablagen-bewertung}).
 In den folgenden Abschnitten werden die jeweils wichtigsten Stärken und Schwächen der Kandidaten beschrieben.
 
@@ -34,7 +34,7 @@ Folgende Annahmen beeinflussen die Bewertung der Ablagen:
     oder Gruppen geregelt (V-05). Im Ticketsystem kann aktuell jeder mit Schreibrecht etwas ändern, die Kontrolle hierzu ist nur organisatorisch.
     \item Die Belegschaft greift nicht selbst auf die Ablage zu. Sie liest die einzelnen Dokumente auf einer Webseite, in einem \ac{pdf}-Export oder
     auf einer Wikiseite. Die ausgewählte Bereitstellung liest die Daten ein und zeigt sie an.
-    \item Eine Git-Plattform mit Merge-Requests (MR) ist im Unternehmen vorhanden.
+    \item Eine Git-Plattform mit Merge-Requests (MR)\glsunset{mr} ist im Unternehmen vorhanden.
     \item Das bestehende Ticket- und Wikisystem ist die Ausgangslage und kein Kandidat für den neuen Ablageort. Als Gegenprobe wird lediglich ein Nachfolgesystem im Stil des heutigen Wikis betrachtet.
 \end{itemize}
 
@@ -43,10 +43,10 @@ Folgende Annahmen beeinflussen die Bewertung der Ablagen:
 
 Folgende Ablagen wurden evaluiert:
 \begin{itemize}
-    \item Git-Repository: Richtlinien als strukturierte \ac{yaml}-Dateien in einem Repository. Review über Merge-Requests, 
-    Freigabe über Branches oder Tags. Bearbeitung über das Webinterface oder lokal mit Git-Client. 
+    \item Git-Repository: Richtlinien als strukturierte \ac{yaml}-Dateien in einem Repository. Review über Merge-Requests,
+    Freigabe über Branches oder Tags. Bearbeitung über das Webinterface oder lokal mit Git-Client.
     \item Datenbank: Richtlinien und Metadaten als Datensätze, Pflege über eine eigene Oberfläche.
-    \item Mischung aus Git-Repository und Datenbank: Git-Repository als Quelle der Wahrheit, zusätzlich eine Datenbank als abgeleitete Leseansicht und Grundlage für eine API.
+    \item Mischung aus Git-Repository und Datenbank: Git-Repository als Quelle der Wahrheit, zusätzlich eine Datenbank als abgeleitete Leseansicht und Grundlage für eine \ac{api}.
     \item Kommerzielle Policy-Management-Lösung: Fertiges Produkt eines externen Anbieters für \ac{grc}, in dem sich auch Richtlinien pflegen lassen.
     \item Nachfolger des Ticket- und Wikisystems: Nachfolgesystem im Stil des heutigen Wikis. Dient als Gegenprobe, da ein neues System im selben Stil die Befunde der Ist-Analyse nicht zwingend löst.
 \end{itemize}
@@ -63,7 +63,7 @@ Alle Änderungen sind an der Historie erkennbar und lassen sich auf einzelne Per
 Durch den Branch-Schutz in Kombination mit Berechtigungen kann der Zugriff auf die Ablage geregelt werden.
 Die Bereitstellung der Richtlinien kann über eine statische Webseite erfolgen, die die Daten aus dem Repository einliest und anzeigt.
 Die größten Stärken von Git sind somit die native Versionierung und der Review-Prozess bei geringem Eigenaufwand.
-Eine Schwäche ist, dass Git den Inhalt der Dateien nicht prüft. Fehlende Pflichtfelder oder falsche Werte müssen durch ein Prüfskript erkannt werden. 
+Eine Schwäche ist, dass Git den Inhalt der Dateien nicht prüft. Fehlende Pflichtfelder oder falsche Werte müssen durch ein Prüfskript erkannt werden.
 Zudem hängen Verfügbarkeit und Integritätsschutz von der Git-Plattform und der Konfiguration des Branch-Schutzes ab.
 
 \subsubsection{Datenbank}
@@ -95,7 +95,7 @@ Dieser zusätzliche Synchronisationsschritt sowie die zusätzliche Komplexität 
 
 Kommerzielle Policy-Management-Lösungen oder \ac{grc}-Tools sind fertige Produkte von externen Anbietern.
 Im Unternehmen wurde eine solche Lösung bereits als Pilot für andere Zwecke getestet. Die Bewertung beruht auf den Erfahrungen mit dieser Lösung.
-Die Anforderungen an die Ablage werden größtenteils erfüllt. 
+Die Anforderungen an die Ablage werden größtenteils erfüllt.
 Eine Versionierung sowie einfaches Anlegen und Exportieren von Richtlinien sind gegeben. Auch sind Review- und Freigabeprozesse nativ möglich.
 Die Maschinenlesbarkeit ist eingeschränkt über eine \ac{api} möglich, jedoch ist hierbei die Datenstruktur nicht frei wählbar.
 Fehlen gewünschte Felder, Mechanismen oder Metadaten, so können diese nicht einfach hinzugefügt werden. Auch ist die Erweiterung der Daten nur beschränkt möglich.
@@ -134,8 +134,7 @@ Die Entscheidung würde anders ausfallen, wenn viele Mitarbeitende ohne technisc
 Dies ist nach heutigem Stand nicht der Fall.
 Eine Mischung aus Git und Datenbank ist als spätere Ausbaustufe nicht ausgeschlossen, falls Suche und Filter beim einfachen Einlesen der Dateien an Grenzen stoßen.
 Für den ersten Schritt in ein neues System sowie für den Umfang dieser Arbeit ist sie jedoch nicht geeignet.
-Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.
-[KI-ENTWURF: Claude Sonnet 5.5, Anthropic, 16.12.2026]
+Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.\footnote{Dieser Abschnitt wurde mit KI erstellt (Claude Sonnet 5.5, Anthropic, 16.12.2026). Prompt und Dialog siehe Anhang~\ref{anh:ki-verzeichnis}.}
 
 \section{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping}
 \label{sec:datenmodell}
@@ -149,149 +148,205 @@ Alle Inhalte der Dateien, also Texte, Titel und Rollen, sind in englischer Sprac
 
 Die Struktur der Richtliniendokumente wird durch Ordner und Dateien abgebildet.
 Ein Richtliniendokument ist ein Bereich im obersten Ordner. Darunter liegen Kapitel und Unterkapitel, jeweils als eigener Ordner.
-Die Ordnernamen sind technisch: klein, mit Bindestrich, ohne Umlaute, Leerzeichen und Nummern (z. B. supply-chain).
-Die Anzeigenamen stehen in Metadateien. Jeder Ordner oberhalb der Policies hat eine solche Metadatei: Der Bereich eine index.yaml, Kapitel und Unterkapitel eine section.yaml.
-Ein Ordner enthält entweder Unterordner mit section.yaml oder Policy-Dateien und Einbindungen, nicht beides.
-Ein neues Kapitel oder Unterkapitel ist somit ein neuer Ordner mit section.yaml und läuft wie jede andere Änderung durch den Review-Prozess (siehe Abschnitt „Review- und Update-Prozess“).
+Die Ordnernamen sind technisch: klein, mit Bindestrich, ohne Umlaute, Leerzeichen und Nummern (\zb{} \texttt{supply-chain}).
+Die Anzeigenamen stehen in Metadateien. Jeder Ordner oberhalb der Policies hat eine solche Metadatei: Der Bereich eine \texttt{index.yaml}, Kapitel und Unterkapitel eine \texttt{section.yaml}.
+Ein Ordner enthält entweder Unterordner mit \texttt{section.yaml} oder Policy-Dateien und Einbindungen, nicht beides.
+Ein neues Kapitel oder Unterkapitel ist somit ein neuer Ordner mit \texttt{section.yaml} und läuft wie jede andere Änderung durch den Review-Prozess (siehe Abschnitt~\ref{sec:review-update-prozess}).
 
-Jede Policy ist eine eigene Datei, benannt nach ihrer ID (z. B. PAC-1.yaml). Sie enthält Metadaten und den Text.
+Jede Policy ist eine eigene Datei, benannt nach ihrer ID (\zb{} \texttt{PAC-1.yaml}). Sie enthält Metadaten und den Text.
 Eine Policy hat keinen eigenen Namen, sie heißt wie ihr Unterkapitel.
 Dass jede Policy eine eigene Datei ist, hält die Zahl der Merge-Konflikte gering und macht Änderungen im Diff gezielt sichtbar.
-Die einzelnen Dateitypen und ihre Aufgaben zeigt die folgende Tabelle.
+Die einzelnen Dateitypen und ihre Aufgaben zeigt Tabelle~\ref{tab:dateitypen}.
 
-[TABELLE: dateitypen | Dateitypen des Datenmodells]
-Datei | Inhalt
-index.yaml | Metadaten des Richtliniendokuments (Bereich), Dokumenthistorie und zugehörige Dokumente
-section.yaml | Titel und Nummer eines Kapitels oder Unterkapitels, optional die Einbindung gemeinsamer Policies
-PAC-n.yaml | eine Policy mit Metadaten und Text
-ids.yaml | höchste bisher vergebene Nummer je Typ (Policy, Glossareintrag)
+\begin{table}[htbp]
+  \caption{Dateitypen des Datenmodells}
+  \label{tab:dateitypen}
+  \centering
+  \sffamily
+  \begin{footnotesize}
+  \begin{tabularx}{\linewidth}{lX}
+    \toprule
+    \textbf{Datei} & \textbf{Inhalt} \\
+    \midrule
+    \texttt{index.yaml}   & Metadaten des Richtliniendokuments (Bereich), Dokumenthistorie und zugehörige Dokumente \\
+    \texttt{section.yaml} & Titel und Nummer eines Kapitels oder Unterkapitels, optional die Einbindung gemeinsamer Policies \\
+    \texttt{PAC-n.yaml}   & eine Policy mit Metadaten und Text \\
+    \texttt{ids.yaml}     & höchste bisher vergebene Nummer je Typ (Policy, Glossareintrag) \\
+    \bottomrule
+  \end{tabularx}
+  \end{footnotesize}
+\end{table}
 
 \subsection{IDs und Referenzstabilität}
 \label{sec:datenmodell-ids}
 
-Jede Policy hat eine eindeutige Kennung nach dem Muster PAC-n, Glossareinträge erhalten GLO-n.
-Die Nummer läuft fortlaufend und ohne führende Nullen (z. B. PAC-1, PAC-1337).
+Jede Policy hat eine eindeutige Kennung nach dem Muster \texttt{PAC-n}, Glossareinträge erhalten \texttt{GLO-n}.
+Die Nummer läuft fortlaufend und ohne führende Nullen (\zb{} \texttt{PAC-1}, \texttt{PAC-1337}).
 Die ID enthält bewusst keine Position im Dokument. Sie ändert sich deshalb nicht, wenn eine Policy verschoben oder ein Kapitel umstrukturiert wird, und Verweise bleiben gültig (V-10).
 Aus demselben Grund werden IDs nie wiederverwendet, auch nicht aus dem Archiv.
 Die ID zeigt außerdem den Typ des Eintrags an, sodass Policies und Glossareinträge unterscheidbar sind (V-15).
-Die bisherige Ticketnummer steht optional als legacy_id (z. B. SECPOL-123) in der Policy-Datei, damit die alte Kennung zugeordnet werden kann.
+Die bisherige Ticketnummer steht optional als \texttt{legacy\_id} (\zb{} \texttt{SECPOL-123}) in der Policy-Datei, damit die alte Kennung zugeordnet werden kann.
 
-Damit niemand im Repository nach der höchsten vergebenen Nummer suchen muss, steht sie in der Datei ids.yaml im Hauptordner.
-Wer eine neue Policy anlegt, nimmt die nächste Nummer und erhöht den Wert im selben MR.
-Die Pipeline prüft, dass der Wert mit der höchsten tatsächlich vorhandenen ID übereinstimmt, und zwar über die Bereiche, shared/ und archive/.
+Damit niemand im Repository nach der höchsten vergebenen Nummer suchen muss, steht sie in der Datei \texttt{ids.yaml} im Hauptordner.
+Wer eine neue Policy anlegt, nimmt die nächste Nummer und erhöht den Wert im selben \ac{mr}.
+Die Pipeline prüft, dass der Wert mit der höchsten tatsächlich vorhandenen ID übereinstimmt, und zwar über die Bereiche, \texttt{shared/} und \texttt{archive/}.
 Legen zwei Branches parallel eine neue ID an, entsteht ein Merge-Konflikt in derselben Zeile, und die doppelte ID fällt sofort auf.
 
 \subsection{Hierarchie, Reihenfolge und gemeinsame Policies}
 \label{sec:datenmodell-hierarchie}
 
-Nummer und Titel eines Kapitels oder Unterkapitels stehen in dessen section.yaml. Die sichtbare Nummer (z. B. 2.13) setzt der Build aus den Nummern der Ordner zusammen.
+Nummer und Titel eines Kapitels oder Unterkapitels stehen in dessen \texttt{section.yaml}. Die sichtbare Nummer (\zb{} 2.13) setzt der Build aus den Nummern der Ordner zusammen.
 Die Hierarchie steht damit in der Struktur der Ablage und nicht in einem Freitextfeld (V-13).
-Die Reihenfolge der Policies innerhalb eines Unterkapitels bestimmt das Feld order. Es ist in der Darstellung unsichtbar, im Abschnitt eindeutig und läuft fortlaufend (1, 2, 3, ...).
+Die Reihenfolge der Policies innerhalb eines Unterkapitels bestimmt das Feld \texttt{order}. Es ist in der Darstellung unsichtbar, im Abschnitt eindeutig und läuft fortlaufend (1, 2, 3, \ldots).
 Eine fehlende oder falsche Angabe wirkt sich nur auf die Sortierung aus. Die Policy bleibt trotzdem sichtbar (V-12).
 
-Policies, die mit gleichem Schlüssel und gleichem Text in mehreren Richtliniendokumenten vorkommen, liegen einmal im Ordner shared/.
-Sie werden in der section.yaml über includes mit id und order eingebunden.
-Das order steht bei der Einbindung und nicht in der Policy selbst, sodass dieselbe Policy in verschiedenen Dokumenten an unterschiedlicher Stelle stehen kann (V-14).
+Policies, die mit gleichem Schlüssel und gleichem Text in mehreren Richtliniendokumenten vorkommen, liegen einmal im Ordner \texttt{shared/}.
+Sie werden in der \texttt{section.yaml} über \texttt{includes} mit \texttt{id} und \texttt{order} eingebunden.
+Das \texttt{order} steht bei der Einbindung und nicht in der Policy selbst, sodass dieselbe Policy in verschiedenen Dokumenten an unterschiedlicher Stelle stehen kann (V-14).
 Ein anderer Wortlaut bedeutet eine andere Policy, auch wenn die Aussage ähnlich ist.
 
 \subsection{Status und Archiv}
 \label{sec:datenmodell-status}
 
-Jede Policy hat einen Status: draft, valid oder invalid, wie bisher im Ticketsystem.
-Den Status draft gibt es nur im Update-Branch. Vor einem Release darf keine Policy mehr draft sein.
-Ungültige Policies liegen im Ordner archive/. Sie bleiben nachvollziehbar, werden aber nicht gebaut und erscheinen daher nicht in der Bereitstellung (V-16).
+Jede Policy hat einen Status: \texttt{draft}, \texttt{valid} oder \texttt{invalid}, wie bisher im Ticketsystem.
+Den Status \texttt{draft} gibt es nur im Update-Branch. Vor einem Release darf keine Policy mehr \texttt{draft} sein.
+Ungültige Policies liegen im Ordner \texttt{archive/}. Sie bleiben nachvollziehbar, werden aber nicht gebaut und erscheinen daher nicht in der Bereitstellung (V-16).
 Im Changelog erscheint eine archivierte Policy wie eine Löschung.
 
 \subsection{Metadaten von Dokument und Policy}
 \label{sec:datenmodell-metadaten}
 
-Die Metadaten des Richtliniendokuments stehen in der index.yaml des Bereichs, so wie sie heute im Kopf der Wikiseite stehen.
+Die Metadaten des Richtliniendokuments stehen in der \texttt{index.yaml} des Bereichs, so wie sie heute im Kopf der Wikiseite stehen.
 Dazu gehören Titel, Version, Dokument-ID, Klassifizierung, Status, Owner, Reviewer, Freigeber, Freigabedatum, Datum des nächsten Reviews und Dokumenttyp.
-Zusätzlich enthält die Datei die Dokumenthistorie (history), die von Hand gepflegt wird und die neueste Version oben führt, sowie die zugehörigen Dokumente (associated_documents) mit übergeordneten Dokumenten und Verweisen.
+Zusätzlich enthält die Datei die Dokumenthistorie (\texttt{history}), die von Hand gepflegt wird und die neueste Version oben führt, sowie die zugehörigen Dokumente (\texttt{associated\_documents}) mit übergeordneten Dokumenten und Verweisen.
 Verweise auf Dokumente im Repository erfolgen nur über die Dokument-ID, der Name und der Link ergeben sich im Build.
 Einzelne Policies haben kein eigenes Prüfdatum. Alle Policies eines Dokuments werden zum Datum des nächsten Reviews des Dokuments geprüft.
 Version und Freigabedatum müssen mit der neuesten Zeile der Historie übereinstimmen, was die Pipeline prüft (V-07).
 
-Alle Datumsangaben stehen im ISO-Format (JJJJ-MM-TT) in Anführungszeichen, z. B. "2026-07-29".
-Die Anführungszeichen sind nötig, weil YAML das Datum sonst als Datumsobjekt statt als Text einliest.
+Alle Datumsangaben stehen im ISO-Format (JJJJ-MM-TT) in Anführungszeichen, \zb{} \texttt{"2026-07-29"}.
+Die Anführungszeichen sind nötig, weil \ac{yaml} das Datum sonst als Datumsobjekt statt als Text einliest.
 
-Die Metadaten einer Policy zeigt die folgende Tabelle. Der Text der Policy steht im Feld text als Markdown und wird wörtlich aus dem Ticket übernommen. Er enthält keine eigene Überschrift, der Name stammt aus dem Unterkapitel.
-Ein Beispiel für eine Policy-Datei sowie für index.yaml und section.yaml steht im Anhang [ANHANG: datenmodell-beispiele | Beispiele für index.yaml, section.yaml und eine Policy-Datei].
+Die Metadaten einer Policy zeigt Tabelle~\ref{tab:policy-felder}. Der Text der Policy steht im Feld \texttt{text} als Markdown und wird wörtlich aus dem Ticket übernommen. Er enthält keine eigene Überschrift, der Name stammt aus dem Unterkapitel.
+Ein Beispiel für eine Policy-Datei sowie für \texttt{index.yaml} und \texttt{section.yaml} steht im Anhang (siehe Anhang~\ref{anh:datenmodell-beispiele}% TODO: Label fehlt (anh:datenmodell-beispiele)
+).
 
-[TABELLE: policy-felder | Felder einer Policy-Datei]
-Feld | Bedeutung
-policy_id | eindeutige Kennung, entspricht dem Dateinamen
-legacy_id | bisherige Ticketnummer (optional)
-status | draft, valid oder invalid
-order | Reihenfolge im Abschnitt, unsichtbar
-roles | Rollen, für die die Policy gilt
-labels | Art der Policy (z. B. TOM)
-contexts | Umstände, unter denen die Policy gilt, für einen späteren Fragebogen (in jeder Policy-Datei vorhanden)
-compliance_mappings | Zuordnung zu Controls eines Standards
-requirements | maschinenprüfbare Anforderungen (optional)
-text | Wortlaut der Policy als Markdown
+\begin{table}[htbp]
+  \caption{Felder einer Policy-Datei}
+  \label{tab:policy-felder}
+  \centering
+  \sffamily
+  \begin{footnotesize}
+  \begin{tabularx}{\linewidth}{lX}
+    \toprule
+    \textbf{Feld} & \textbf{Bedeutung} \\
+    \midrule
+    \texttt{policy\_id}          & eindeutige Kennung, entspricht dem Dateinamen \\
+    \texttt{legacy\_id}          & bisherige Ticketnummer (optional) \\
+    \texttt{status}              & \texttt{draft}, \texttt{valid} oder \texttt{invalid} \\
+    \texttt{order}               & Reihenfolge im Abschnitt, unsichtbar \\
+    \texttt{roles}               & Rollen, für die die Policy gilt \\
+    \texttt{labels}              & Art der Policy (\zb{} TOM) \\
+    \texttt{contexts}            & Umstände, unter denen die Policy gilt, für einen späteren Fragebogen (in jeder Policy-Datei vorhanden) \\
+    \texttt{compliance\_mappings} & Zuordnung zu Controls eines Standards \\
+    \texttt{requirements}        & maschinenprüfbare Anforderungen (optional) \\
+    \texttt{text}                & Wortlaut der Policy als Markdown \\
+    \bottomrule
+  \end{tabularx}
+  \end{footnotesize}
+\end{table}
 
 \subsection{Rollen, Labels und Compliance-Mapping}
 \label{sec:datenmodell-rollen}
 
-Rollen (roles), Labels (labels) und Kontexte (contexts) stammen aus festen Listen. Unbekannte Werte lehnt die Prüfung ab (V-17).
-Rollen sind beispielsweise PLAN, BUILD, RUN, Datacenter und HR. Labels geben die Art der Policy an, z. B. TOM oder GDPR.
+Rollen (\texttt{roles}), Labels (\texttt{labels}) und Kontexte (\texttt{contexts}) stammen aus festen Listen. Unbekannte Werte lehnt die Prüfung ab (V-17).
+Rollen sind beispielsweise PLAN, BUILD, RUN, Datacenter und HR. Labels geben die Art der Policy an, \zb{} TOM oder GDPR.
 Die Kontexte beschreiben, unter welchen Umständen eine Policy gilt, und sind für einen späteren Fragebogen zur Auswahl relevanter Policies vorgesehen.
 Eine Policy kann einer oder mehreren Rollen zugeordnet werden (V-18). Dadurch lassen sich später rollenspezifische Zusammenstellungen erzeugen.
 Weil die Werte zentral definiert sind, kann eine neue Rolle oder ein neues Label ergänzt werden, ohne dass Filter oder Darstellung angepasst werden müssen.
 
-Das Feld compliance_mappings ordnet eine Policy den Controls eines Standards zu, z. B. ISO/IEC 27001 Anhang A (V-19).
+Das Feld \texttt{compliance\_mappings} ordnet eine Policy den Controls eines Standards zu, \zb{} \ac{iso}/IEC~27001 Anhang~A (V-19).
 Damit lässt sich für einen Control ermitteln, welche Policies ihn abdecken.
 
 \subsection{Maschinenprüfbare Anforderungen}
 \label{sec:datenmodell-requirements}
 
-Werte, die maschinell geprüft werden sollen, z. B. eine Mindestlänge für Passwörter, stehen nur einmal im Block requirements der Policy-Datei.
-Im Text der Policy werden sie über einen Platzhalter eingesetzt (z. B. {{ R1.rule.min_length }}).
+Werte, die maschinell geprüft werden sollen, \zb{} eine Mindestlänge für Passwörter, stehen nur einmal im Block \texttt{requirements} der Policy-Datei.
+Im Text der Policy werden sie über einen Platzhalter eingesetzt (\zb{} \texttt{\{\{ R1.rule.min\_length \}\}}).
 Dadurch können sich Text und Prüfwert nicht widersprechen. Der Text bleibt verbindlich (V-20).
-Anforderungen mit Bedingungen oder Ausnahmen stehen strukturiert im Block requirements. Jede Anforderung hat eine ID (R1, R2, ...) und ist als PAC-1.R1 ansprechbar.
-Wie diese Werte für die Compliance-Prüfung verwendet werden, beschreibt der Abschnitt „Automatisierungsansatz für Compliance-Prüfung“.
+Anforderungen mit Bedingungen oder Ausnahmen stehen strukturiert im Block \texttt{requirements}. Jede Anforderung hat eine ID (R1, R2, \ldots) und ist als \texttt{PAC-1.R1} ansprechbar.
+Wie diese Werte für die Compliance-Prüfung verwendet werden, beschreibt Abschnitt~\ref{sec:automatisierung}.
 
 Die Regeln des Datenmodells werden bei jeder Änderung automatisch geprüft, darunter Schema, eindeutige IDs, erlaubte Werte, auflösbare Platzhalter und passende Statuswerte (V-11).
-Die Umsetzung der Prüfung beschreibt das Kapitel zur Umsetzung.
-[KI-ENTWURF: Claude Sonnet 5.5, Anthropic, 18.12.2026]
+Die Umsetzung der Prüfung beschreibt Kapitel~\ref{kap:umsetzung}.\footnote{Dieser Abschnitt wurde mit KI erstellt (Claude Sonnet 5.5, Anthropic, 18.12.2026). Prompt und Dialog siehe Anhang~\ref{anh:ki-verzeichnis}.}
 
 \section{Review- und Update-Prozess (Changelog, Reviewer, Freigabe)}
 \label{sec:review-update-prozess}
 
-Da das Review durch das GRC-Team geführt wird und ein technisches Verständnis demnach nicht zwingend notwendig ist, stützt sich der Review-Prozess auf die nativen Möglichkeiten der vorhandenen Git-Oberfläche.
+Da das Review durch das \ac{grc}-Team geführt wird und ein technisches Verständnis demnach nicht zwingend notwendig ist, stützt sich der Review-Prozess auf die nativen Möglichkeiten der vorhandenen Git-Oberfläche.
 Somit ist kein eigenständiges Klonen des Repositories notwendig, und das Review kann mit minimalen Kenntnissen der Git-Oberfläche durchgeführt werden.
-Zusätzlich existiert eine Anleitung über den gesamten im Folgenden beschriebenen Review- und Update-Prozess sowie eine kleine Anleitung zu den notwendigen Funktionen der Git-Oberfläche [ANHANG: | Anleitung zum Review- und Update-Prozess und zu den notwendigen Funktionen der Git-Oberfläche].
+Zusätzlich existiert eine Anleitung über den gesamten im Folgenden beschriebenen Review- und Update-Prozess sowie eine kleine Anleitung zu den notwendigen Funktionen der Git-Oberfläche.
+% TODO: Name fehlt (Anleitung zum Review- und Update-Prozess und zu den notwendigen Funktionen der Git-Oberfläche)
 
 Grundlage für den Review- und Update-Prozess sind Git-Branches.
-Gearbeitet wird auf verschiedenen Branches, um verschiedene Stadien des Reviews abzubilden [ABB: review-prozess | Ablauf des Review- und Update-Prozesses mit den Branches main, prelive, update und change].
-Der Hauptbranch ist der main-Branch. Alle Policies auf dem main-Branch, die nicht im Archiv-Ordner liegen (Status invalid), sind freigegeben und gelten.
+Gearbeitet wird auf verschiedenen Branches, um verschiedene Stadien des Reviews abzubilden.
 
-Um die technische Korrektheit zu wahren und mögliche Probleme mit der Bereitstellung frühzeitig zu entdecken, gibt es einen Prelive-Branch.
-Dieser dient lediglich zum technischen Testen und als Vorstufe zu main. Wie der main-Branch enthält er alle geltenden und freigegebenen Policies.
+\bild{review-prozess}{\linewidth}{Ablauf des Review- und Update-Prozesses mit den Branches \texttt{main}, \texttt{prelive}, \texttt{update} und \texttt{change}}
+
+Der Hauptbranch ist der \texttt{main}-Branch. Alle Policies auf dem \texttt{main}-Branch, die nicht im Archiv-Ordner liegen (Status \texttt{invalid}), sind freigegeben und gelten.
+
+Um die technische Korrektheit zu wahren und mögliche Probleme mit der Bereitstellung frühzeitig zu entdecken, gibt es einen \texttt{prelive}-Branch.
+Dieser dient lediglich zum technischen Testen und als Vorstufe zu \texttt{main}. Wie der \texttt{main}-Branch enthält er alle geltenden und freigegebenen Policies.
 
 Für jedes Update wird ein neuer Update-Branch angelegt. Der Update-Branch ist ebenfalls geschützt und nicht direkt bearbeitbar.
-Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch. Nachdem die Änderungen committet wurden, können sie im MR diskutiert und im Nachgang angepasst werden.
+Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch. Nachdem die Änderungen committet wurden, können sie im \ac{mr} diskutiert und im Nachgang angepasst werden.
 Anschließend werden die Änderungen in den Update-Branch gemerged.
-Die vier Arten von Branches und ihre Aufgaben fasst die folgende Tabelle zusammen. Welche Regeln für die einzelnen Branches gelten, folgt im Abschnitt „Schutzregeln für Branches“.
+Die vier Arten von Branches und ihre Aufgaben fasst Tabelle~\ref{tab:branches} zusammen. Welche Regeln für die einzelnen Branches gelten, folgt im Abschnitt~\ref{sec:schutzregeln-branches}.
 
-[TABELLE: branches | Branches des Review- und Update-Prozesses]
-Branch | Zweck | Geht aus von | Geht hinein in | Direkte Arbeit
-main | Aktuell gültiger Stand, wird live ausgeliefert | – | – | nein, geschützt
-prelive | Technischer Teststand der freigegebenen Policies (Webseite bauen, PDF-Export, Prüfungen, PoC) | – | main | nein, geschützt
-update/... | Sammelbranch des laufenden Updates, in dem die geprüften Änderungen gebündelt werden | main | prelive | nein, geschützt, Änderungen nur per MR aus change/...
-change/... | Eine einzelne Änderung (eine oder mehrere Policies) | update/... | update/... | ja, vom Autor
+\begin{table}[htbp]
+  \caption{Branches des Review- und Update-Prozesses}
+  \label{tab:branches}
+  \centering
+  \sffamily
+  \begin{footnotesize}
+  \begin{tabularx}{\linewidth}{p{1.9cm}Xp{1.5cm}p{1.5cm}X}
+    \toprule
+    \textbf{Branch} & \textbf{Zweck} & \textbf{Geht aus von} & \textbf{Geht hinein in} & \textbf{Direkte Arbeit} \\
+    \midrule
+    \texttt{main}
+      & Aktuell gültiger Stand, wird live ausgeliefert
+      & --
+      & --
+      & nein, geschützt \\
+    \texttt{prelive}
+      & Technischer Teststand der freigegebenen Policies (Webseite bauen, \ac{pdf}-Export, Prüfungen, \ac{poc})
+      & --
+      & \texttt{main}
+      & nein, geschützt \\
+    \texttt{update/\ldots}
+      & Sammelbranch des laufenden Updates, in dem die geprüften Änderungen gebündelt werden
+      & \texttt{main}
+      & \texttt{prelive}
+      & nein, geschützt, Änderungen nur per \ac{mr} aus \texttt{change/\ldots} \\
+    \texttt{change/\ldots}
+      & Eine einzelne Änderung (eine oder mehrere Policies)
+      & \texttt{update/\ldots}
+      & \texttt{update/\ldots}
+      & ja, vom Autor \\
+    \bottomrule
+  \end{tabularx}
+  \end{footnotesize}
+\end{table}
 
-Sind alle Änderungen zur Freigabe bereit, so wird ein MR vom Update-Branch auf den Prelive-Branch erstellt.
+Sind alle Änderungen zur Freigabe bereit, so wird ein \ac{mr} vom Update-Branch auf den \texttt{prelive}-Branch erstellt.
 Dieser zeigt bereits alle Änderungen durch die Git-Versionierung an.
-Beim MR ist der CISO als Reviewer gesetzt. Merged er diesen anschließend, so gelten die Policies offiziell als freigegeben.
+Beim \ac{mr} ist der \ac{ciso} als Reviewer gesetzt. Merged er diesen anschließend, so gelten die Policies offiziell als freigegeben.
 Um die Freigabe später nachzuweisen, wird die Git-Historie verwendet.
 
 Anschließend erstellt ein Skript einen Changelog anhand der Git-Diffs und im Repository hinterlegt.
 Der Changelog nimmt die Änderungen aus der Git-Historie und stellt diese übersichtlich und visuell gut erkennbar dar. Alter Text wird rot und durchgestrichen markiert, neuer Text wird grün.
 Dieser wird später bei der Kommunikation zum Review oder Update mit der Belegschaft geteilt.
 
-Sind auf prelive alle notwendigen Tests und Überprüfungen bestanden, so wird der Stand von prelive durch einen Maintainer in main gemerged, um die einzige Quelle der Wahrheit zu wahren.
+Sind auf \texttt{prelive} alle notwendigen Tests und Überprüfungen bestanden, so wird der Stand von \texttt{prelive} durch einen Maintainer in \texttt{main} gemerged, um die einzige Quelle der Wahrheit zu wahren.
 Beide Branches sollten im Nachgang den gleichen Inhalt besitzen.
 
 \subsection{Regeln}
@@ -320,19 +375,31 @@ Einige Grundregeln gelten für das Repository, um ein strukturiertes und geordne
 Es gibt insgesamt vier Arten von Branches, die alle bereits genannt und erklärt wurden.
 Hier werden die Schutzregeln der Branches und zusätzliche Regeln erklärt.
 
-[TABELLE: schutzregeln | Schutzregeln der geschützten Branches]
-Regel | main | prelive | update/...
-Direkte Pushes | gesperrt | gesperrt | gesperrt
-Force-Push | gesperrt | gesperrt | gesperrt
-Löschen | gesperrt | gesperrt | nach dem Release erlaubt
-Zulässiger Quell-Branch | nur prelive | nur update/... | nur change/...
-Freigabe | keine, Merge nur durch Maintainer | CISO als Reviewer, nicht der Autor des MR | mind. eine Person, nicht der Autor
-Merge durch den Autor des MR | nein | nein | nein
-Pipeline | grün, technische Tests bestanden | grün | –
-Kommentare | alle gelöst | alle gelöst | alle gelöst
+\begin{table}[htbp]
+  \caption{Schutzregeln der geschützten Branches}
+  \label{tab:schutzregeln}
+  \centering
+  \sffamily
+  \begin{footnotesize}
+  \begin{tabularx}{\linewidth}{Xp{2.8cm}p{3.5cm}p{2.8cm}}
+    \toprule
+    \textbf{Regel} & \textbf{\texttt{main}} & \textbf{\texttt{prelive}} & \textbf{\texttt{update/\ldots}} \\
+    \midrule
+    Direkte Pushes            & gesperrt & gesperrt & gesperrt \\
+    Force-Push                & gesperrt & gesperrt & gesperrt \\
+    Löschen                   & gesperrt & gesperrt & nach dem Release erlaubt \\
+    Zulässiger Quell-Branch   & nur \texttt{prelive} & nur \texttt{update/\ldots} & nur \texttt{change/\ldots} \\
+    Freigabe                  & keine, Merge nur durch Maintainer & \ac{ciso} als Reviewer, nicht der Autor des \ac{mr} & mind. eine Person, nicht der Autor \\
+    Merge durch den Autor des \ac{mr} & nein & nein & nein \\
+    Pipeline                  & grün, technische Tests bestanden & grün & -- \\
+    Kommentare                & alle gelöst & alle gelöst & alle gelöst \\
+    \bottomrule
+  \end{tabularx}
+  \end{footnotesize}
+\end{table}
 
 Zusätzlich gilt eine Namenskonvention für Update- und Change-Branches. Alle Namen sind flach und folgen dem folgenden Schema:
-\texttt{update/yyyy-mm-name}, z. B. \texttt{update/2026-12-jahresupdate}, sowie \texttt{change/policy-id-kurzbeschreibung}, z. B. \texttt{change/pac-123-passwortlaenge}.
+\texttt{update/yyyy-mm-name}, \zb{} \texttt{update/2026-12-jahresupdate}, sowie \texttt{change/policy-id-kurzbeschreibung}, \zb{} \texttt{change/pac-123-passwortlaenge}.
 
 \subsection{Rollen}
 \label{sec:rollen}
@@ -340,14 +407,13 @@ Zusätzlich gilt eine Namenskonvention für Update- und Change-Branches. Alle Na
 Es gibt vier verschiedene Rollen, die am Prozess beteiligt sind:
 
 \begin{itemize}
-    \item Autor: Ein Autor ist der Verfasser einer Änderung auf einem Change-Branch. Er erstellt Änderungen, die er im Nachgang mit dem Erstellen eines MR in den Update-Branch mergen lassen kann.
+    \item Autor: Ein Autor ist der Verfasser einer Änderung auf einem Change-Branch. Er erstellt Änderungen, die er im Nachgang mit dem Erstellen eines \ac{mr} in den Update-Branch mergen lassen kann.
     \item Reviewer: Ein Reviewer ist ein Beteiligter im Update- bzw. Review-Prozess. Er überprüft die Änderungen eines Autors und genehmigt das Mergen dieser Änderungen in den Update-Branch.
-    \item CISO: Der CISO gibt die Änderungen der Policies final frei und setzt sie damit in Kraft. Er ist nur am Ende des Updates bzw. Reviews beteiligt, um die Policies für den Merge in prelive freizugeben.
-    \item Maintainer: Maintainer sind stark involvierte Mitglieder des GRC-Teams, die das Repository als Ganzes verwalten. Sie mergen am Ende den MR von prelive nach main, um die Änderungen final zu veröffentlichen. Den MR erstellt eine andere Person, da niemand den eigenen MR merged.
+    \item \ac{ciso}: Der \ac{ciso} gibt die Änderungen der Policies final frei und setzt sie damit in Kraft. Er ist nur am Ende des Updates bzw. Reviews beteiligt, um die Policies für den Merge in \texttt{prelive} freizugeben.
+    \item Maintainer: Maintainer sind stark involvierte Mitglieder des \ac{grc}-Teams, die das Repository als Ganzes verwalten. Sie mergen am Ende den \ac{mr} von \texttt{prelive} nach \texttt{main}, um die Änderungen final zu veröffentlichen. Den \ac{mr} erstellt eine andere Person, da niemand den eigenen \ac{mr} merged.
 \end{itemize}
 
 Alle Rollen können aktiv am Update-Prozess beteiligt sein. Ein Maintainer kann ebenfalls Autor oder Reviewer einer Änderung sein.
-
 
 \section{Bereitstellungskonzept}
 \label{sec:bereitstellungskonzept}
