@@ -139,8 +139,184 @@ Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und w
 \section{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping}
 \label{sec:datenmodell}
 
+Das Datenmodell legt fest, wie die Sicherheitsrichtlinien in der gewählten Git-Ablage strukturiert sind.
+Es soll die Befunde der Ist-Analyse beheben: Die Hierarchie steht nicht mehr in einem Freitextfeld, jede Policy hat eine stabile Kennung, Rollen und Labels stammen aus festen Listen, und Policies können in mehreren Richtliniendokumenten erscheinen, ohne dass ihr Inhalt doppelt gepflegt wird (V-10, V-13, V-14, V-17).
+Alle Inhalte der Dateien, also Texte, Titel und Rollen, sind in englischer Sprache verfasst.
+
+\subsection{Aufbau der Ablage}
+\label{sec:datenmodell-aufbau}
+
+Die Struktur der Richtliniendokumente wird durch Ordner und Dateien abgebildet.
+Ein Richtliniendokument ist ein Bereich im obersten Ordner. Darunter liegen Kapitel und Unterkapitel, jeweils als eigener Ordner.
+Die Ordnernamen sind technisch: klein, mit Bindestrich, ohne Umlaute, Leerzeichen und Nummern (z. B. supply-chain).
+Die Anzeigenamen stehen in Metadateien. Jeder Ordner oberhalb der Policies hat eine solche Metadatei: Der Bereich eine index.yaml, Kapitel und Unterkapitel eine section.yaml.
+Ein Ordner enthält entweder Unterordner mit section.yaml oder Policy-Dateien und Einbindungen, nicht beides.
+Ein neues Kapitel oder Unterkapitel ist somit ein neuer Ordner mit section.yaml und läuft wie jede andere Änderung durch den Review-Prozess (siehe Abschnitt „Review- und Update-Prozess“).
+
+Jede Policy ist eine eigene Datei, benannt nach ihrer ID (z. B. PAC-1.yaml). Sie enthält Metadaten und den Text.
+Eine Policy hat keinen eigenen Namen, sie heißt wie ihr Unterkapitel.
+Dass jede Policy eine eigene Datei ist, hält die Zahl der Merge-Konflikte gering und macht Änderungen im Diff gezielt sichtbar.
+Die einzelnen Dateitypen und ihre Aufgaben zeigt die folgende Tabelle.
+
+[TABELLE: dateitypen | Dateitypen des Datenmodells]
+Datei | Inhalt
+index.yaml | Metadaten des Richtliniendokuments (Bereich), Dokumenthistorie und zugehörige Dokumente
+section.yaml | Titel und Nummer eines Kapitels oder Unterkapitels, optional die Einbindung gemeinsamer Policies
+PAC-n.yaml | eine Policy mit Metadaten und Text
+ids.yaml | höchste bisher vergebene Nummer je Typ (Policy, Glossareintrag)
+
+\subsection{IDs und Referenzstabilität}
+\label{sec:datenmodell-ids}
+
+Jede Policy hat eine eindeutige Kennung nach dem Muster PAC-n, Glossareinträge erhalten GLO-n.
+Die Nummer läuft fortlaufend und ohne führende Nullen (z. B. PAC-1, PAC-1337).
+Die ID enthält bewusst keine Position im Dokument. Sie ändert sich deshalb nicht, wenn eine Policy verschoben oder ein Kapitel umstrukturiert wird, und Verweise bleiben gültig (V-10).
+Aus demselben Grund werden IDs nie wiederverwendet, auch nicht aus dem Archiv.
+Die ID zeigt außerdem den Typ des Eintrags an, sodass Policies und Glossareinträge unterscheidbar sind (V-15).
+Die bisherige Ticketnummer steht optional als legacy_id (z. B. SECPOL-123) in der Policy-Datei, damit die alte Kennung zugeordnet werden kann.
+
+Damit niemand im Repository nach der höchsten vergebenen Nummer suchen muss, steht sie in der Datei ids.yaml im Hauptordner.
+Wer eine neue Policy anlegt, nimmt die nächste Nummer und erhöht den Wert im selben Merge Request.
+Die Pipeline prüft, dass der Wert mit der höchsten tatsächlich vorhandenen ID übereinstimmt, und zwar über die Bereiche, shared/ und archive/.
+Legen zwei Branches parallel eine neue ID an, entsteht ein Merge-Konflikt in derselben Zeile, und die doppelte ID fällt sofort auf.
+
+\subsection{Hierarchie, Reihenfolge und gemeinsame Policies}
+\label{sec:datenmodell-hierarchie}
+
+Nummer und Titel eines Kapitels oder Unterkapitels stehen in dessen section.yaml. Die sichtbare Nummer (z. B. 2.13) setzt der Build aus den Nummern der Ordner zusammen.
+Die Hierarchie steht damit in der Struktur der Ablage und nicht in einem Freitextfeld (V-13).
+Die Reihenfolge der Policies innerhalb eines Unterkapitels bestimmt das Feld order. Es ist in der Darstellung unsichtbar, im Abschnitt eindeutig und läuft fortlaufend (1, 2, 3, ...).
+Eine fehlende oder falsche Angabe wirkt sich nur auf die Sortierung aus. Die Policy bleibt trotzdem sichtbar (V-12).
+
+Policies, die mit gleichem Schlüssel und gleichem Text in mehreren Richtliniendokumenten vorkommen, liegen einmal im Ordner shared/.
+Sie werden in der section.yaml über includes mit id und order eingebunden.
+Das order steht bei der Einbindung und nicht in der Policy selbst, sodass dieselbe Policy in verschiedenen Dokumenten an unterschiedlicher Stelle stehen kann (V-14).
+Ein anderer Wortlaut bedeutet eine andere Policy, auch wenn die Aussage ähnlich ist.
+
+\subsection{Status und Archiv}
+\label{sec:datenmodell-status}
+
+Jede Policy hat einen Status: draft, valid oder invalid, wie bisher im Ticketsystem.
+Den Status draft gibt es nur im Update-Branch. Vor einem Release darf keine Policy mehr draft sein.
+Ungültige Policies liegen im Ordner archive/. Sie bleiben nachvollziehbar, werden aber nicht gebaut und erscheinen daher nicht in der Bereitstellung (V-16).
+Im Changelog erscheint eine archivierte Policy wie eine Löschung.
+
+\subsection{Metadaten von Dokument und Policy}
+\label{sec:datenmodell-metadaten}
+
+Die Metadaten des Richtliniendokuments stehen in der index.yaml des Bereichs, so wie sie heute im Kopf der Wikiseite stehen.
+Dazu gehören Titel, Version, Dokument-ID, Klassifizierung, Status, Owner, Reviewer, Freigeber, Freigabedatum, Datum des nächsten Reviews und Dokumenttyp.
+Zusätzlich enthält die Datei die Dokumenthistorie (history), die von Hand gepflegt wird und die neueste Version oben führt, sowie die zugehörigen Dokumente (associated_documents) mit übergeordneten Dokumenten und Verweisen.
+Verweise auf Dokumente im Repository erfolgen nur über die Dokument-ID, der Name und der Link ergeben sich im Build.
+Einzelne Policies haben kein eigenes Prüfdatum. Alle Policies eines Dokuments werden zum Datum des nächsten Reviews des Dokuments geprüft.
+Version und Freigabedatum müssen mit der neuesten Zeile der Historie übereinstimmen, was die Pipeline prüft (V-07).
+
+Alle Datumsangaben stehen im ISO-Format (JJJJ-MM-TT) in Anführungszeichen, z. B. "2026-07-29".
+Die Anführungszeichen sind nötig, weil YAML das Datum sonst als Datumsobjekt statt als Text einliest.
+
+Die Metadaten einer Policy zeigt die folgende Tabelle. Der Text der Policy steht im Feld text als Markdown und wird wörtlich aus dem Ticket übernommen. Er enthält keine eigene Überschrift, der Name stammt aus dem Unterkapitel.
+Ein Beispiel für eine Policy-Datei sowie für index.yaml und section.yaml steht im Anhang [ANHANG: datenmodell-beispiele | Beispiele für index.yaml, section.yaml und eine Policy-Datei].
+
+[TABELLE: policy-felder | Felder einer Policy-Datei]
+Feld | Bedeutung
+policy_id | eindeutige Kennung, entspricht dem Dateinamen
+legacy_id | bisherige Ticketnummer (optional)
+status | draft, valid oder invalid
+order | Reihenfolge im Abschnitt, unsichtbar
+roles | Rollen, für die die Policy gilt
+labels | Art der Policy (z. B. TOM)
+contexts | Umstände, unter denen die Policy gilt, für einen späteren Fragebogen (in jeder Policy-Datei vorhanden)
+compliance_mappings | Zuordnung zu Controls eines Standards
+requirements | maschinenprüfbare Anforderungen (optional)
+text | Wortlaut der Policy als Markdown
+
+\subsection{Rollen, Labels und Compliance-Mapping}
+\label{sec:datenmodell-rollen}
+
+Rollen (roles), Labels (labels) und Kontexte (contexts) stammen aus festen Listen. Unbekannte Werte lehnt die Prüfung ab (V-17).
+Rollen sind beispielsweise PLAN, BUILD, RUN, Datacenter und HR. Labels geben die Art der Policy an, z. B. TOM oder GDPR.
+Die Kontexte beschreiben, unter welchen Umständen eine Policy gilt, und sind für einen späteren Fragebogen zur Auswahl relevanter Policies vorgesehen.
+Eine Policy kann einer oder mehreren Rollen zugeordnet werden (V-18). Dadurch lassen sich später rollenspezifische Zusammenstellungen erzeugen.
+Weil die Werte zentral definiert sind, kann eine neue Rolle oder ein neues Label ergänzt werden, ohne dass Filter oder Darstellung angepasst werden müssen.
+
+Das Feld compliance_mappings ordnet eine Policy den Controls eines Standards zu, z. B. ISO/IEC 27001 Anhang A (V-19).
+Damit lässt sich für einen Control ermitteln, welche Policies ihn abdecken.
+
+\subsection{Maschinenprüfbare Anforderungen}
+\label{sec:datenmodell-requirements}
+
+Werte, die maschinell geprüft werden sollen, z. B. eine Mindestlänge für Passwörter, stehen nur einmal im Block requirements der Policy-Datei.
+Im Text der Policy werden sie über einen Platzhalter eingesetzt (z. B. {{ R1.rule.min_length }}).
+Dadurch können sich Text und Prüfwert nicht widersprechen. Der Text bleibt verbindlich (V-20).
+Anforderungen mit Bedingungen oder Ausnahmen stehen strukturiert im Block requirements. Jede Anforderung hat eine ID (R1, R2, ...) und ist als PAC-1.R1 ansprechbar.
+Wie diese Werte für die Compliance-Prüfung verwendet werden, beschreibt der Abschnitt „Automatisierungsansatz für Compliance-Prüfung“.
+
+Die Regeln des Datenmodells werden bei jeder Änderung automatisch geprüft, darunter Schema, eindeutige IDs, erlaubte Werte, auflösbare Platzhalter und passende Statuswerte (V-11).
+Die Umsetzung der Prüfung beschreibt das Kapitel zur Umsetzung.
+[KI-ENTWURF: Claude Sonnet 5.5, Anthropic, 18.12.2026]
+
 \section{Review- und Update-Prozess (Changelog, Reviewer, Freigabe)}
 \label{sec:review-update-prozess}
+
+Da das Review durch das GRC-Team geführt wird und ein technisches Verständnis demnach ist zwingend notwendig ist, wird sich für den Review-Prozess auf die bereits nativen
+Möglichkeiten von der vorhandenen Git-Oberfläche gestützt. Somit ist kein eigenständiges klonen des Repositories notwendig und das Review kann mit minimalen Kenntnissen
+der Git-Oberfläche durchgeführt werden.
+Zusätzlich existiert eine Anleitung über den gesamten im Nachgang beschriebenen Review- und Updateprozess, so wie eine kleine Anleitung zu notwendigen Funktionen in 
+der Git-Oberfläche.
+
+Grundlage für den Review- und Updateprozess sind nun Git-Branches.
+Gearbeitet wird auf verschiedenen Branches, um verschiedene Stadien des Reviews abzubilden, siehe [ANHANG | Reviewprozess].
+Es gibt einen Hauptbranch, welcher die Quelle der Wahrheit darstellt, dies ist der main-Branch.
+Alle Policies die nicht im "Archiv"-Ordner liegen bzw. nicht den Status "invalid" und auf dem main-Branch liegen, sind freigegeben und geltend.
+
+Um die technische Korrektheit zu wahren und gegebenenfalls Probleme mit der Bereitstellung frühzeitig zu entdecken, gibt es einen "Prelive"-Branch.
+Der Prelive-Branch dient lediglich zum technischen Testen und als Vorstufe zu Main.
+Dieser Branch enthält ebenfalls, wie der main-Branch, alle geltenden und freigegebenen Policies.
+Nach einenm Review bzw. Update sollten Prelive und Main die gleichen Inhalte enthalten.
+
+Für ein Review oder Update wird jeweils ein neuer Branch angelegt.
+Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch, auf welchem Änderungen durchgeführt und diskutiert werden können.
+Anschließend werden diese wieder in den Update-Branch gemerged.
+Welche Regeln für die einzelnen Branches gelten, folgt in [sec:schutzregeln-branches].
+
+Sind alle Änderungen zur Freigabe bereit, so wird ein Pull-Request vom Update-Branch auf den Prelive-Branch erstellt.
+Dieser zeigt bereits alle Änderungen durch die Git-Versionierung an.
+Dieser Pull-Request wird vom CISO mit einem Kommentar oder dem eigenständigen Mergens bestätigt und freigegeben.
+
+Anschließend wird automatisch ein Changelog anhand der Git-Diffs erstellt und im Repository hinterlegt. 
+Dieses wird später bei der Kommunikation zum Review oder Update mit der Belegschaft geteilt.
+
+\subsection{Regeln}
+\label{sec:regeln}
+
+Um einen einheitlichen und strukturierten Ablauf zu gewährleisten werden zunächst ein paar Regeln aufgestellt, die für den Prozess gelten.
+Es gibt sowohl Regeln für die einzelnen Branches, sowie Grundregeln, welche allgemein für den Prozess geltend sind.
+
+\subsubsection{Grundregeln}
+\label{sec:grundregeln}
+
+Einige Grundregeln gelten für das Repository, um ein strukturiertes und geordnetes Arbeiten zu ermöglichen:
+
+\begin{itemize}
+    \item Eine logische Änderung entspricht einem neuen Branch: So bleibt die Integrität und Nachvollziehbarkeit bei Änderungen atomar und übersichtlich.
+Ebenso sollen so weniger Merge Konflikte entstehen, da im idealfall nur an einer Datei pro Branch gearbeitet wird.
+    \item Ein Update bündelt beliebig viele Änderungen: Es gibt keinen Weg an einem Updatebranch vorbei, auch wenn nur eine Policy geändert wird.
+    \item Es läuft immer nur ein Update gleichzeitig. Sollten sporadisch noch weitere Änderungen hinzukommen, so wird das Update erweitert, nicht durch ein neues ergänzt.
+    \item Main (und Prelive) sind die Quelle der Wahrheit und dürfen nicht manuell bearbeitet werden.
+    \item Niemand gibt seine eigenen Änderungen frei.
+\end{itemize}
+
+\subsubsection{Schutzregeln für Branches}
+\label{sec:schutzregeln-branches}
+
+Es gibt insgesamt vier Arten von Branches, welche alles schon genannt und erklärt wurden.
+Hier sind die einzelnen Schutzregeln der Branches und zusätzliche Regeln erklärt.
+
+[Tabelle Schutzregeln]
+
+Zusätzlich gilt eine Namenskonvention für Update- und Changebranches. Alle Namen sind flach und folgen dem folgenden Schema:
+`update/yyyy-mm-name`, z.B. `update/2026-12-jahresupdate` , sowie change/policy-id-kurzbeschreibung`, z.B. `change/pac-123-passwortlaenge`
+
 
 \section{Bereitstellungskonzept}
 \label{sec:bereitstellungskonzept}
