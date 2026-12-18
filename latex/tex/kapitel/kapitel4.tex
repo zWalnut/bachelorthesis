@@ -258,39 +258,46 @@ Die Umsetzung der Prüfung beschreibt das Kapitel zur Umsetzung.
 \section{Review- und Update-Prozess (Changelog, Reviewer, Freigabe)}
 \label{sec:review-update-prozess}
 
-Da das Review durch das GRC-Team geführt wird und ein technisches Verständnis demnach ist zwingend notwendig ist, wird sich für den Review-Prozess auf die bereits nativen
-Möglichkeiten von der vorhandenen Git-Oberfläche gestützt. Somit ist kein eigenständiges klonen des Repositories notwendig und das Review kann mit minimalen Kenntnissen
-der Git-Oberfläche durchgeführt werden.
-Zusätzlich existiert eine Anleitung über den gesamten im Nachgang beschriebenen Review- und Updateprozess, so wie eine kleine Anleitung zu notwendigen Funktionen in 
-der Git-Oberfläche.
+Da das Review durch das GRC-Team geführt wird und ein technisches Verständnis demnach nicht zwingend notwendig ist, stützt sich der Review-Prozess auf die nativen Möglichkeiten der vorhandenen Git-Oberfläche.
+Somit ist kein eigenständiges Klonen des Repositories notwendig, und das Review kann mit minimalen Kenntnissen der Git-Oberfläche durchgeführt werden.
+Zusätzlich existiert eine Anleitung über den gesamten im Folgenden beschriebenen Review- und Update-Prozess sowie eine kleine Anleitung zu den notwendigen Funktionen der Git-Oberfläche [ANHANG: | Anleitung zum Review- und Update-Prozess und zu den notwendigen Funktionen der Git-Oberfläche].
 
-Grundlage für den Review- und Updateprozess sind nun Git-Branches.
-Gearbeitet wird auf verschiedenen Branches, um verschiedene Stadien des Reviews abzubilden, siehe [ANHANG | Reviewprozess].
-Es gibt einen Hauptbranch, welcher die Quelle der Wahrheit darstellt, dies ist der main-Branch.
-Alle Policies die nicht im "Archiv"-Ordner liegen bzw. nicht den Status "invalid" und auf dem main-Branch liegen, sind freigegeben und geltend.
+Grundlage für den Review- und Update-Prozess sind Git-Branches.
+Gearbeitet wird auf verschiedenen Branches, um verschiedene Stadien des Reviews abzubilden [ABB: review-prozess | Ablauf des Review- und Update-Prozesses mit den Branches main, prelive, update und change].
+Der Hauptbranch ist der main-Branch. Alle Policies auf dem main-Branch, die nicht im Archiv-Ordner liegen (Status invalid), sind freigegeben und gelten.
 
-Um die technische Korrektheit zu wahren und gegebenenfalls Probleme mit der Bereitstellung frühzeitig zu entdecken, gibt es einen "Prelive"-Branch.
-Der Prelive-Branch dient lediglich zum technischen Testen und als Vorstufe zu Main.
-Dieser Branch enthält ebenfalls, wie der main-Branch, alle geltenden und freigegebenen Policies.
-Nach einenm Review bzw. Update sollten Prelive und Main die gleichen Inhalte enthalten.
+Um die technische Korrektheit zu wahren und mögliche Probleme mit der Bereitstellung frühzeitig zu entdecken, gibt es einen Prelive-Branch.
+Dieser dient lediglich zum technischen Testen und als Vorstufe zu main. Wie der main-Branch enthält er alle geltenden und freigegebenen Policies.
 
-Für ein Review oder Update wird jeweils ein neuer Branch angelegt.
-Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch, auf welchem Änderungen durchgeführt und diskutiert werden können.
-Anschließend werden diese wieder in den Update-Branch gemerged.
-Welche Regeln für die einzelnen Branches gelten, folgt in [sec:schutzregeln-branches].
+Für jedes Update wird ein neuer Update-Branch angelegt. Der Update-Branch ist ebenfalls geschützt und nicht direkt bearbeitbar.
+Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch. Nachdem die Änderungen committet wurden, können sie im Merge-Request (MR) diskutiert und im Nachgang angepasst werden.
+Anschließend werden die Änderungen in den Update-Branch gemerged.
+Die vier Arten von Branches und ihre Aufgaben fasst die folgende Tabelle zusammen. Welche Regeln für die einzelnen Branches gelten, folgt im Abschnitt „Schutzregeln für Branches“.
 
-Sind alle Änderungen zur Freigabe bereit, so wird ein Pull-Request vom Update-Branch auf den Prelive-Branch erstellt.
+[TABELLE: branches | Branches des Review- und Update-Prozesses]
+Branch | Zweck | Geht aus von | Geht hinein in | Direkte Arbeit
+main | Aktuell gültiger Stand, wird live ausgeliefert | – | – | nein, geschützt
+prelive | Technischer Teststand der freigegebenen Policies (Webseite bauen, PDF-Export, Prüfungen, PoC) | – | main | nein, geschützt
+update/... | Sammelbranch des laufenden Updates, in dem die geprüften Änderungen gebündelt werden | main | prelive | nein, geschützt, Änderungen nur per MR aus change/...
+change/... | Eine einzelne Änderung (eine oder mehrere Policies) | update/... | update/... | ja, vom Autor
+
+Sind alle Änderungen zur Freigabe bereit, so wird ein MR vom Update-Branch auf den Prelive-Branch erstellt.
 Dieser zeigt bereits alle Änderungen durch die Git-Versionierung an.
-Dieser Pull-Request wird vom CISO mit einem Kommentar oder dem eigenständigen Mergens bestätigt und freigegeben.
+Beim MR ist der CISO als Reviewer gesetzt. Merged er diesen anschließend, so gelten die Policies offiziell als freigegeben.
+Um die Freigabe später nachzuweisen, wird die Git-Historie verwendet.
 
-Anschließend wird automatisch ein Changelog anhand der Git-Diffs erstellt und im Repository hinterlegt. 
-Dieses wird später bei der Kommunikation zum Review oder Update mit der Belegschaft geteilt.
+Anschließend wird automatisch ein Changelog anhand der Git-Diffs erstellt und im Repository hinterlegt.
+Der Changelog nimmt die Änderungen aus der Git-Historie und stellt diese übersichtlich und visuell gut erkennbar dar. Alter Text wird rot und durchgestrichen markiert, neuer Text wird grün.
+Dieser wird später bei der Kommunikation zum Review oder Update mit der Belegschaft geteilt.
+
+Sind auf prelive alle notwendigen Tests und Überprüfungen bestanden, so wird der Stand von prelive in main gemerged, um die einzige Quelle der Wahrheit zu wahren.
+Beide Branches sollten im Nachgang den gleichen Inhalt besitzen.
 
 \subsection{Regeln}
 \label{sec:regeln}
 
-Um einen einheitlichen und strukturierten Ablauf zu gewährleisten werden zunächst ein paar Regeln aufgestellt, die für den Prozess gelten.
-Es gibt sowohl Regeln für die einzelnen Branches, sowie Grundregeln, welche allgemein für den Prozess geltend sind.
+Um einen einheitlichen und strukturierten Ablauf zu gewährleisten, werden zunächst einige Regeln aufgestellt, die für den Prozess gelten.
+Es gibt sowohl Regeln für die einzelnen Branches als auch Grundregeln, die allgemein für den Prozess gelten.
 
 \subsubsection{Grundregeln}
 \label{sec:grundregeln}
@@ -298,24 +305,47 @@ Es gibt sowohl Regeln für die einzelnen Branches, sowie Grundregeln, welche all
 Einige Grundregeln gelten für das Repository, um ein strukturiertes und geordnetes Arbeiten zu ermöglichen:
 
 \begin{itemize}
-    \item Eine logische Änderung entspricht einem neuen Branch: So bleibt die Integrität und Nachvollziehbarkeit bei Änderungen atomar und übersichtlich.
-Ebenso sollen so weniger Merge Konflikte entstehen, da im idealfall nur an einer Datei pro Branch gearbeitet wird.
-    \item Ein Update bündelt beliebig viele Änderungen: Es gibt keinen Weg an einem Updatebranch vorbei, auch wenn nur eine Policy geändert wird.
+    \item Eine logische Änderung entspricht einem neuen Branch: So bleiben die Änderungen atomar, nachvollziehbar und übersichtlich.
+    Ebenso sollen so weniger Merge-Konflikte entstehen, da im Idealfall nur an wenigen Dateien pro Branch gearbeitet wird.
+    \item Ein Update bündelt beliebig viele Änderungen: Es gibt keinen Weg an einem Update-Branch vorbei, auch wenn nur eine Policy geändert wird.
     \item Es läuft immer nur ein Update gleichzeitig. Sollten sporadisch noch weitere Änderungen hinzukommen, so wird das Update erweitert, nicht durch ein neues ergänzt.
-    \item Main (und Prelive) sind die Quelle der Wahrheit und dürfen nicht manuell bearbeitet werden.
-    \item Niemand gibt seine eigenen Änderungen frei.
+    \item Main, Prelive und der Update-Branch dürfen nicht manuell bearbeitet werden.
+    \item Niemand gibt seine eigenen Änderungen frei, und niemand merged den eigenen Branch.
 \end{itemize}
 
 \subsubsection{Schutzregeln für Branches}
 \label{sec:schutzregeln-branches}
 
-Es gibt insgesamt vier Arten von Branches, welche alles schon genannt und erklärt wurden.
-Hier sind die einzelnen Schutzregeln der Branches und zusätzliche Regeln erklärt.
+Es gibt insgesamt vier Arten von Branches, die alle bereits genannt und erklärt wurden.
+Hier werden die Schutzregeln der Branches und zusätzliche Regeln erklärt.
 
-[Tabelle Schutzregeln]
+[TABELLE: schutzregeln | Schutzregeln der geschützten Branches]
+Regel | main | prelive | update/...
+Direkte Pushes | gesperrt | gesperrt | gesperrt
+Force-Push | gesperrt | gesperrt | gesperrt
+Löschen | gesperrt | gesperrt | nach dem Release erlaubt
+Zulässiger Quell-Branch | nur prelive | nur update/... | nur change/...
+Freigabe | keine, Merge nur durch Maintainer | CISO als Reviewer, nicht der Autor des MR | mind. eine Person, nicht der Autor
+Merge durch den Autor des MR | nein | nein | nein
+Pipeline | grün, technische Tests bestanden | grün | –
+Kommentare | alle gelöst | alle gelöst | alle gelöst
 
-Zusätzlich gilt eine Namenskonvention für Update- und Changebranches. Alle Namen sind flach und folgen dem folgenden Schema:
-`update/yyyy-mm-name`, z.B. `update/2026-12-jahresupdate` , sowie change/policy-id-kurzbeschreibung`, z.B. `change/pac-123-passwortlaenge`
+Zusätzlich gilt eine Namenskonvention für Update- und Change-Branches. Alle Namen sind flach und folgen dem folgenden Schema:
+\texttt{update/yyyy-mm-name}, z. B. \texttt{update/2026-12-jahresupdate}, sowie \texttt{change/policy-id-kurzbeschreibung}, z. B. \texttt{change/pac-123-passwortlaenge}.
+
+\subsection{Rollen}
+\label{sec:rollen}
+
+Es gibt vier verschiedene Rollen, die am Prozess beteiligt sind:
+
+\begin{itemize}
+    \item Autor: Ein Autor ist der Verfasser einer Änderung auf einem Change-Branch. Er erstellt Änderungen, die er im Nachgang mit dem Erstellen eines MR in den Update-Branch mergen lassen kann.
+    \item Reviewer: Ein Reviewer ist ein Beteiligter im Update- bzw. Review-Prozess. Er überprüft die Änderungen eines Autors und genehmigt das Mergen dieser Änderungen in den Update-Branch.
+    \item CISO: Der CISO gibt die Änderungen der Policies final frei und setzt sie damit in Kraft. Er ist nur am Ende des Updates bzw. Reviews beteiligt, um die Policies für den Merge in prelive freizugeben.
+    \item Maintainer: Maintainer sind stark involvierte Mitglieder des GRC-Teams, die das Repository als Ganzes verwalten. Sie erstellen und mergen am Ende einen MR, um die Änderungen final in main zu mergen.
+\end{itemize}
+
+Alle Rollen können aktiv am Update-Prozess beteiligt sein. Ein Maintainer kann ebenfalls Autor oder Reviewer einer Änderung sein.
 
 
 \section{Bereitstellungskonzept}
