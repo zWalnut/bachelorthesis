@@ -134,9 +134,9 @@ Die Entscheidung würde anders ausfallen, wenn viele Mitarbeitende ohne technisc
 Dies ist nach heutigem Stand nicht der Fall.
 Eine Mischung aus Git und Datenbank ist als spätere Ausbaustufe nicht ausgeschlossen, falls Suche und Filter beim einfachen Einlesen der Dateien an Grenzen stoßen.
 Für den ersten Schritt in ein neues System sowie für den Umfang dieser Arbeit ist sie jedoch nicht geeignet.
-Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.\footnote{Dieser Abschnitt wurde mit KI erstellt (Claude Sonnet 5.5, Anthropic, 16.12.2026). Prompt und Dialog siehe Anhang~\ref{anh:ki-verzeichnis}.}
+Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.\footnote{Dieser Abschnitt wurde mit KI erstellt (Claude Sonnet 5.5, Anthropic, 16.12.2026). Prompt siehe \hyperref[ki:prompt-auswahl-ablage]{Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-auswahl-ablage}}.}
 
-\section{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping}
+\section[Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping]{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping\footnote{Dieser Abschnitt einschließlich aller Unterabschnitte wurde mit KI erstellt (Claude Sonnet 5.5, Anthropic, 18.12.2026). Prompt siehe \hyperref[ki:prompt-datenmodell]{Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-datenmodell}}.}}
 \label{sec:datenmodell}
 
 Das Datenmodell legt fest, wie die Sicherheitsrichtlinien in der gewählten Git-Ablage strukturiert sind.
@@ -277,7 +277,7 @@ Anforderungen mit Bedingungen oder Ausnahmen stehen strukturiert im Block \textt
 Wie diese Werte für die Compliance-Prüfung verwendet werden, beschreibt Abschnitt~\ref{sec:automatisierung}.
 
 Die Regeln des Datenmodells werden bei jeder Änderung automatisch geprüft, darunter Schema, eindeutige IDs, erlaubte Werte, auflösbare Platzhalter und passende Statuswerte (V-11).
-Die Umsetzung der Prüfung beschreibt Kapitel~\ref{kap:umsetzung}.\footnote{Dieser Abschnitt wurde mit KI erstellt (Claude Sonnet 5.5, Anthropic, 18.12.2026). Prompt und Dialog siehe Anhang~\ref{anh:ki-verzeichnis}.}
+Die Umsetzung der Prüfung beschreibt Kapitel~\ref{kap:umsetzung}.
 
 \section{Review- und Update-Prozess (Changelog, Reviewer, Freigabe)}
 \label{sec:review-update-prozess}

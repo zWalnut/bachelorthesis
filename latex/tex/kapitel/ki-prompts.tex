@@ -1,0 +1,451 @@
+% KI-Prompts (Anhang), Stand 18.12.2026
+% Benötigt: listings (mit breaklines), hyperref. Als Anhang nach dem KI-Hilfsmittelverzeichnis einbinden.
+% Die Claude-Code-Prompts stehen im Wortlaut, die Chat-Prompts (Datenmodell, Auswahl der Ablage) sind sprachlich vom Gesprächskontext bereinigt. Firmen- und Produktnamen (Ticket-/Wikisystem, Webseiten-Palette) kommen darin vor.
+% TODO: mit Prof. Leuchter klären, ob sie im Wortlaut bleiben oder durch Platzhalter ersetzt werden.
+
+\chapter{KI-Prompts}
+\label{anh:ki-prompts}
+
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true, frame=single, framesep=3pt, xleftmargin=0pt, extendedchars=true, inputencoding=utf8,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1}
+
+Dieser Anhang enthält die Prompts, auf die das KI-Hilfsmittelverzeichnis (Anhang~\ref{anh:ki-verzeichnis}) und die Fußnoten im Text verweisen. Platzhalter in geschweiften oder spitzen Klammern wurden je Lauf ersetzt. Prompts aus dem Chat sind sprachlich so überarbeitet, dass sie ohne den Gesprächsverlauf verständlich sind. Inhaltlich entsprechen sie den verwendeten Prompts. Ergebnisse und Dialoge sind nicht abgedruckt.
+
+\section{Überführung der Policies aus dem Ticket- und Wikisystem}
+\label{ki:prompt-ueberfuehrung}
+
+\textbf{Werkzeug:} Claude Code (mit Zugriff auf das Ticket- und Wikisystem, nur lesend).
+
+Der Prompt wurde je Wiki-Seite verwendet. Platzhalter in spitzen Klammern wurden vor jedem Lauf ersetzt. Die Vorgabe zu order (10, 20, 30) entspricht dem damaligen Stand. Im weiteren Verlauf wurde order auf eine fortlaufende Zählung (1, 2, 3) umgestellt (siehe Abschnitt Datenmodell).
+
+\begin{lstlisting}
+Überführe eine Policy-Seite aus Confluence ins Repository: Ordnerstruktur anlegen, SECPOL-Tickets an der richtigen Stelle ablegen, gemeinsame Policies einbinden. Lies Confluence und Jira nur lesend über den Atlassian-MCP.
+
+Confluence-Seite: <LINK>
+Umfang: <ganze Seite  ODER  nur diese Abschnitte: z.B. 1.1, 2.13>
+
+Grundlage:
+- Die Seite bestimmt die Struktur: Kapitel- und Unterkapitelüberschriften (beliebig tief verschachtelt), ihre Nummern, ihre Reihenfolge und welche SECPOL-Tickets in welchem Abschnitt stehen.
+- Der Bereich ist der Ordner im Repository, dessen index.yaml-Titel zur Seite passt (z.B. "Security Policy - User" -> user/). Ist er nicht eindeutig oder nicht vorhanden, stoppe und frag mich. Ändere index.yaml nicht.
+- Umfang "ganze Seite": alle Abschnitte. Umfang "nur diese Abschnitte": nur die genannten Abschnitte samt ihrer Unterabschnitte und der Ordner auf dem Weg dorthin (Kapitel darüber bekommen nur ihre section.yaml). Alles andere ignorieren, auch nicht im Plan aufführen, außer als einzeilige Übersicht der ausgelassenen Abschnitte.
+
+Schritt 1: Plan (noch nichts schreiben)
+1. Gehe die Seite von oben nach unten durch (im Umfang) und lies je SECPOL-Ticket aus Jira: Policy Name, Policy Section, Jira-Status, Ticket-Typ.
+2. Ticket-Typ nicht Policy Requirement (z.B. Glossary, XSMM): nicht übernehmen, nur melden.
+3. Alles auf der Seite, was kein SECPOL-Ticket ist (Texte, Tabellen, Dokumentkopf), nicht übernehmen, nur kurz melden.
+4. Policy Name enthält mehrere Namen mit Komma: gemeinsame Policy (shared). Enthält er genau einen Namen: eigene Policy des Bereichs. Passt ein einzelner Name nicht zum Bereich der Seite, melde es als Auffälligkeit.
+5. Vergleiche die Policy Section des Tickets mit der Position auf der Seite. Weichen sie ab, gilt die Seite, aber melde jede Abweichung.
+6. Zeige mir den geplanten Ordnerbaum (Ordnername, Titel, number je Abschnitt), darunter je Abschnitt die Tickets in Seitenreihenfolge mit Kennzeichnung eigene / gemeinsame / bereits vorhanden. Warte danach auf mein OK, bevor du Dateien anlegst.
+
+Schritt 2: Umsetzung (nach meinem OK)
+7. Ordner und section.yaml:
+   - Pro Abschnitt ein Ordner. Ordnername englisch, klein, mit Bindestrich, ohne Nummer. Titel wörtlich von der Seite. number = letzte Stelle der Nummer als Zahl ohne führende Null (Abschnitt 2.13 -> number: 13, Abschnitt 2.3.4 -> number: 4 im Ordner des Abschnitts 2.3).
+   - Ein Ordner enthält entweder Unterordner oder Policy-Dateien und includes, nicht beides. Würde das verletzt, stoppe und melde es.
+   - Bereits vorhandene Ordner und section.yaml wiederverwenden und nur ergänzen, nichts überschreiben.
+8. order:
+   - Die Reihenfolge der Tickets auf der Seite bestimmt order, für eigene und eingebundene Policies in derselben Zählung innerhalb des Abschnitts.
+   - Steht nur ein Ticket im Abschnitt, ist order 1. Stehen mehrere im Abschnitt, nimm 10, 20, 30, ... in Seitenreihenfolge.
+9. Für jedes Ticket (in Seitenreihenfolge):
+   a) Suche im Repository (alle Bereiche, shared/, archive/) nach legacy_id: <Key>. Existiert die Policy, lege sie nicht neu an, sondern nutze die vorhandene ID (bei gemeinsamen Policies für das includes). Ist sie in diesem Abschnitt schon eingebunden oder abgelegt, ändere nichts.
+   b) Eigene Policy: Lies in ids.yaml die Zahl bei PAC, neue ID = Zahl + 1, erhöhe die Zahl in ids.yaml. Lege <Abschnittsordner>/PAC-<n>.yaml an.
+   c) Gemeinsame Policy: Existiert sie noch nicht in shared/, lege shared/PAC-<n>.yaml an (ID wie in b, ohne Feld order). Trage sie im Abschnitt in der section.yaml unter includes ein: `- { id: PAC-<n>, order: <order> }`. Kein Policy-File im Abschnittsordner.
+   d) Dateiinhalt:
+      policy_id: PAC-<n>
+      legacy_id: <Ticket-Key>
+      status: aus dem Jira-Status (valid oder invalid). Ist der Wert etwas anderes oder unklar, stoppe bei diesem Ticket und nenne mir den Wert.
+      order: wie in 8 (bei shared/ und archive/ weglassen)
+      roles: nur Werte aus config.yaml, sonst leer lassen
+      labels: nur Werte aus config.yaml, sonst leer lassen
+      compliance_mappings: nur wenn im Ticket vorhanden
+      text: | (Inhalt des Feldes "Policy Requirement" als Markdown)
+   e) Status invalid: Datei nach archive/ (flach), kein includes, kein order.
+10. Der Text wird wörtlich übernommen: keine Korrekturen, keine Kürzungen, keine Umformulierungen, auch Tippfehler und Formatierung bleiben. Nur Beispiele (Examples) weglassen. Alle Zeilen im text-Block gleich weit einrücken, keine Tabs.
+11. Erfinde nichts. Was im Ticket fehlt, bleibt weg oder leer. Ändere sonst keine Dateien (nicht index.yaml, nicht config.yaml, nicht die Dokumentation).
+
+Prüfe danach, dass alle neuen Dateien gültiges YAML sind, und zeige mir:
+- den fertigen Ordnerbaum
+- eine Tabelle: Ticket-Key, PAC-ID, eigene/gemeinsam, Ablageort, order, Status
+- alle Abweichungen, Auffälligkeiten, übersprungenen und gestoppten Tickets mit Grund
+- den git diff von ids.yaml
+\end{lstlisting}
+
+\section{Skript zum Erzeugen der Webseite}
+\label{ki:prompt-webseite}
+
+\textbf{Werkzeug:} Claude Code.
+
+Der Prompt wurde einmal verwendet, das Ergebnis wurde von weiteren Agenten geprüft und vom Verfasser getestet.
+
+\begin{lstlisting}
+Baue für dieses Repository eine kleine statische Webseite, die aus dem Ordnerbaum erzeugt wird. Es ist ein PoC, halte alles einfach und gut lesbar (englische Kommentare im Code, Oberfläche und Beschriftungen auf Englisch). Die Policy-Daten dürfen nicht verändert werden.
+
+## Dateien
+- tools/build.py: das Build-Skript (Einstieg: `python tools/build.py`, schreibt nach dist/)
+- tools/pac_loader.py: Einlesen und Auflösen der Dateien (getrennt vom Rendern, damit das spätere Prüfskript es wiederverwenden kann)
+- tools/templates/: Jinja2-Vorlagen (base.html, document.html, index.html)
+- tools/static/: style.css, search.js (werden nach dist/ kopiert)
+- requirements.txt: PyYAML, Markdown, Jinja2
+- .gitignore: dist/ ergänzen
+- README.md: im Abschnitt "Bereitstellung" zwei Zeilen ergänzen, wie man baut (`pip install -r requirements.txt`, `python tools/build.py`, dist/index.html im Browser öffnen). Sonst nichts an der Doku ändern.
+Keine externen Abhängigkeiten zur Laufzeit: keine CDNs, keine Webfonts, keine Netzwerkzugriffe. Die Seite muss per Doppelklick auf dist/index.html (file://) funktionieren, alle Links relativ.
+
+## Daten einlesen (pac_loader.py)
+- Bereiche: jeder Ordner im Hauptordner mit einer index.yaml, außer shared/, archive/, glossary/, docs/, tools/, dist/ und Punkt-Ordnern.
+- Abschnitte: jeder Unterordner mit section.yaml (title, number, optional includes), beliebig tief verschachtelt. Die sichtbare Nummer ist die Kette der number-Werte (2 -> 13 = "2.13").
+- Policies: PAC-*.yaml im Abschnittsordner (Felder policy_id, legacy_id, status, order, roles, labels, compliance_mappings, requirements, text). Policies aus includes (`{ id, order }`) werden aus shared/ geladen und an der angegebenen Stelle eingeordnet. Eigene und eingebundene Policies eines Abschnitts werden zusammen nach order sortiert (fehlende order ans Ende, danach nach ID).
+- Abschnitte und Bereiche mit gleichem Rang: nach number bzw. Reihenfolge wie unten.
+- Platzhalter im Text wie `{{ R1.rule.min_length }}` aus dem requirements-Block der Policy auflösen. Lässt sich einer nicht auflösen, bricht der Build mit klarer Meldung (Datei, Platzhalter) ab.
+- Eine ID unter includes, die in shared/ nicht existiert, bricht den Build ebenfalls ab. Alles andere (fehlende optionale Felder, unbekannte Rollen) nur als Warnung am Ende ausgeben, nicht abbrechen.
+- Zusätzlich je Policy merken, in welchen Dokumenten sie eingebunden ist (für gemeinsame Policies).
+- Policies in archive/ nicht darstellen.
+
+## Seiten
+- dist/index.html: Startseite mit kurzem Einleitungstext (PoC, Quelle der Wahrheit ist das Git-Repository), Liste aller Dokumente als Karten (Titel, Version, Status, Anzahl Policies) und der Suche.
+- Je Bereich eine Seite dist/<ordnername>.html, auch für Bereiche ohne Policies: Dann Dokumentkopf wie unten und der Hinweis "No policies transferred yet."
+- Menü (linke Seitenleiste, auf allen Seiten): **alle** Dokumente, nicht nur befüllte. Reihenfolge: Dokument mit type "Strategic document" zuerst, danach alphabetisch nach Titel. Das aktuelle Dokument ist hervorgehoben und klappt darunter sein Inhaltsverzeichnis auf (Kapitel und Unterkapitel mit Nummern, Anker-Links). Bereiche ohne Policies im Menü dezent gekennzeichnet (z.B. "no policies yet"). Auf schmalen Bildschirmen wird die Seitenleiste zu einem einklappbaren Menü.
+- Dokumentseite: oben Titel, Metadatentabelle (alle Felder aus document: Version, ID, Classification, Status, Owner, Reviewed by, Approved by, Approved on, Next revision date, Type), Document History (Tabelle Version, Date, Changes), Associated Documents (superordinate und references: interne Verweise über die Document ID zum passenden Dokument verlinken und mit dessen Titel anzeigen, externe als Name, optional mit URL). Fehlende Angaben leer lassen, nichts erfinden. Datumswerte so anzeigen, wie sie in den Dateien stehen.
+- Darunter die Abschnitte mit Überschriften "2.13 Titel" (Überschriftenebene nach Tiefe) und je Policy ein Block: ID (Anker `#PAC-12`, Link kopierbar), legacy_id, Status-Badge, Rollen und Labels als Chips, Text (Markdown -> HTML, mit Tabellen-Erweiterung), compliance_mappings falls vorhanden. Gemeinsame Policies tragen ein Badge "shared" mit der Liste der Dokumente, in denen sie vorkommen (verlinkt). Die Policy hat keinen eigenen Titel, die Überschrift ist der Abschnittstitel.
+- Druckfunktion: Button "Print / Save as PDF" auf der Dokumentseite (window.print()). Ein @media-print-Stylesheet macht daraus ein helles, sauberes Dokument: Seitenleiste, Suche und Buttons ausblenden, weißer Hintergrund, schwarzer Text, Überschriften nicht am Seitenende trennen, Policy-Blöcke möglichst nicht umbrechen, Dokumenttitel und Version in der Kopfzeile bzw. oben auf der ersten Seite.
+
+## Suche
+- Der Build schreibt dist/search-index.js (`window.SEARCH_INDEX = [...]`, keine JSON-Datei, damit es über file:// funktioniert). Ein Eintrag je Policy: id, legacy_id, Dokumenttitel, Abschnittsnummer und -titel, Text als reiner Text, URL mit Anker.
+- search.js: Suchfeld in der Seitenleiste bzw. auf der Startseite, filtert beim Tippen (Groß-/Kleinschreibung egal, mehrere Wörter müssen alle vorkommen), zeigt Treffer mit Dokument, Abschnitt und Textausschnitt mit hervorgehobenem Treffer, Klick springt zur Policy. Suche auch nach PAC-ID und SECPOL-Key. Taste "/" fokussiert das Suchfeld, Escape leert es. Kein Framework, reines JavaScript.
+
+## Design: Dark Mode mit der IONOS-Farbpalette
+Die Seite ist ausschließlich dunkel (`color-scheme: dark`, kein Umschalter), nur der Druck ist hell. Definiere diese Farben als CSS-Variablen in :root und verwende nur sie:
+
+--bg:            #02102b   (Blue Black)       Seitenhintergrund
+--bg-sidebar:    #0a121c   (Cool Black)       Seitenleiste
+--surface:       #001b41   (Dark Midnight)    Karten, Policy-Blöcke, Tabellenköpfe
+--surface-2:     #0b2a63   (Dark Blue)        Hover auf Karten
+--border:        #1d2d42   (Cool Gray C8)     Linien
+--border-strong: #2e4360   (Cool Gray C7)
+--text:          #f2f5f8   (Cool Gray C1)     Fließtext
+--text-muted:    #bcc8d4   (Cool Gray C3)     Nebentext
+--accent:        #11c7e6   (Sky)              Links, Fokus
+--accent-hover:  #7fe4f6   (Sky S2)
+--primary:       #003d8f   (IONOS Blue)       aktiver Menüpunkt, Buttons (Text weiß)
+--primary-hover: #095bb1   (Blue B5)
+--chip:          #2e4360   (Cool Gray C7)     Chips für Rollen und Labels
+--ok:            #12cf76   (Green)            Status valid
+--warn:          #ffaa00   (Amber)            Status draft
+--bad:           #ff6159   (Rose)             Status invalid
+
+Regeln dazu: Sekundärfarben (Grün, Amber, Rose) nur sparsam für die Status-Badges. Alle Text-/Hintergrundkombinationen müssen WCAG AA erfüllen (Kontrast mindestens 4,5:1 für Text). Prüfe die Kontraste mit einem kleinen Skript und nenne mir das Ergebnis. Sichtbarer Fokusrahmen in --accent, bedienbar per Tastatur, semantisches HTML (nav, main, h1-h4, table mit th). Systemschriften (system-ui bzw. ui-sans-serif, Code in ui-monospace), kein Logo, keine Marken- oder Firmennamen als Grafik, nur die Farben. Verläufe vermeiden, Layout ruhig und knapp.
+
+## Qualität
+- Der Build ist deterministisch (gleiche Eingabe, gleiche Ausgabe) und gibt am Ende eine Zusammenfassung aus: Anzahl Dokumente, davon ohne Policies, Anzahl Policies (eigene und gemeinsame), Anzahl Warnungen mit Liste.
+- Keine Policy-Datei, keine section.yaml, keine index.yaml wird verändert.
+- Teste mit den vorhandenen Daten: baue die Seite, starte `python -m http.server` nur zum Testen im Ordner dist/ ODER öffne per file://, und mache mit Playwright (falls verfügbar) je einen Screenshot der Startseite, einer Dokumentseite mit Policies und einer Seite ohne Policies. Ist Playwright nicht verfügbar, prüfe mindestens, dass alle internen Links und Anker existieren, und sag mir, dass du keinen Screenshot machen konntest.
+- Zeige mir danach die Dateiliste, die Zusammenfassung des Builds, das Kontrastergebnis und git status.
+\end{lstlisting}
+
+\section{Suche nach Kandidaten für maschinenprüfbare Anforderungen}
+\label{ki:prompt-requirements}
+
+\textbf{Werkzeug:} Claude Code.
+
+\begin{lstlisting}
+Analysiere alle Policy-Dateien im Repository (alle Bereiche und shared/, nicht archive/, nur gültige Policies, Status valid) und nenne alle Policies, die sich eventuell operationalisieren oder automatisieren lassen. Ändere keine Datei im Repository und lege keine Datei an. Gib das Ergebnis direkt im Chat aus.
+
+Grundlage: nur der `text` der Policies. Erfinde nichts. Was der Text nicht hergibt, nennst du als unklar.
+
+Suche allgemein nach allem, was sich operationalisieren oder automatisch prüfen lassen könnte, vor allem nach Policies mit Zahlen und konkreten Angaben. Ein Kandidat ist eine Policy, die mindestens eines davon enthält:
+- einen konkreten Wert (Zahl, Dauer, Anzahl, Schwelle, Frist), z.B. Mindestlänge, Wechselintervall, Aufbewahrungsdauer, Reaktionszeit
+- eine Einstellung oder einen Zustand, der sich an einem System, einer Konfiguration oder in Daten prüfen lässt (z.B. Verschlüsselung an/aus, MFA, Sperrung, Timeout, Protokollierung, Updates, Backups)
+- eine Bedingung oder Ausnahme, die sich eindeutig formulieren lässt (wenn X, dann Y)
+Berücksichtige jedes System und jede Datenquelle, nicht nur ein bestimmtes Produkt.
+
+Für jeden Kandidaten gib an:
+1. PAC-ID, legacy_id, Bereich und Abschnitt (Nummer und Titel). Bei Policies aus shared/: einmal aufführen und angeben, in welchen Bereichen und Abschnitten sie per includes eingebunden sind (aus den section.yaml)
+2. die maßgebliche Stelle im Text als kurzer wörtlicher Auszug
+3. Klasse:
+   A = gegen eine technische Konfiguration prüfbar
+   B = gegen Daten oder Nachweise prüfbar (Logs, Inventar, Tickets, Zertifikate)
+   C = nur organisatorisch oder prozessual, nicht sinnvoll automatisierbar
+4. Parameter, die sich herauslösen lassen (Name, Wert, Einheit) und Bedingungen oder Ausnahmen
+5. Mehrdeutigkeiten im Wortlaut (z.B. "mindestens alle 6 Monate ändern" kann Höchstalter meinen)
+6. gegen welches System oder welche Datenquelle sich das prüfen ließe (z.B. Identity Provider, Betriebssystem, Cloud-Konfiguration, Logging, Inventar)
+7. Einschätzung der Eignung: hoch, mittel, niedrig, mit einem Satz Begründung
+8. Beziehungen zu anderen Policies mit demselben Thema in anderen Bereichen (z.B. Passwort in User und in Operations Security) mit Hinweis auf Unterschiede im Wortlaut
+
+Gruppiere die Ergebnisse nach Thema (z.B. Passwörter, Authentifizierung und MFA, Sitzungen und Sperrung, Protokollierung, Verschlüsselung, Patching, Backup, Zugriffsrechte, Aufbewahrung). Beginne mit einer Übersicht: Anzahl analysierter Policies, Anzahl Kandidaten je Klasse (A, B, C), Anzahl je Thema, und eine Tabelle der Top-Kandidaten (hohe Eignung, Klasse A oder B). Halte die Ausgabe kompakt (Tabellen statt Fließtext). Wird sie zu lang, gib sie in mehreren Teilen aus und frag, ob du fortfahren sollst.
+
+Mache keine Vorschläge für YAML und lege keine requirements an. Die Entscheidung, welche Kandidaten ich nehme, treffe ich. Nenne am Ende, welche Policies du nicht eindeutig einordnen konntest und warum.
+\end{lstlisting}
+
+\section{Prüfskript für die YAML-Dateien}
+\label{ki:prompt-pruefskript}
+
+\textbf{Werkzeug:} Claude Code.
+
+\begin{lstlisting}
+Schreibe mir ein Skript in Python, welches meine bestehenden .yaml-Dateien in diesem Repository validiert. Grundlage sind docs/format.md (Regeln, Dateien, Prüfungen) und docs/review-prozess.md. Code, Kommentare und Meldungen auf Englisch, Python mit PyYAML, einfach und gut lesbar (PoC). Ändere keine Policy-Daten und keine anderen Dateien. Lege nur tools/validate.py an. Keine Pipeline-Konfiguration, keine Tests, keine Änderungen an der Doku. Ich will den Code verstehen: Kommentiere jede Prüfung mit einem Satz, was sie abfängt.
+
+## Ablauf in Stufen
+Das Skript sammelt alle Fehler und bricht nie beim ersten ab.
+Stufe 1, Syntax: Zuerst wird jede .yaml-Datei im Repository (ohne dist/, tools/, .git) daraufhin geprüft, ob sie überhaupt valides YAML ist. Fehler mit Datei und Zeile melden. Doppelte Schlüssel in einer Datei sind ebenfalls ein Fehler (dafür einen eigenen Loader verwenden, PyYAML nimmt sonst still den letzten Wert). Dateien mit Syntaxfehler werden in den späteren Stufen übersprungen.
+Stufe 2, Struktur je Datei: Pflichtfelder, Typen, Muster, erlaubte Werte. Unbekannte Felder sind ein Fehler.
+Stufe 3, Regeln über mehrere Dateien und das Repository: Eindeutigkeit, Verweise, Konsistenz.
+
+## Regeln für Policy-Dateien (PAC-*.yaml in den Bereichen, in shared/ und in archive/)
+1. policy_id: muss vorhanden sein, im Muster PAC-n, wobei n eine natürliche Zahl größer 0 ohne führende Nullen ist (Regex ^PAC-[1-9][0-9]*$). Muss zum Dateinamen passen (PAC-12.yaml hat policy_id PAC-12) und im ganzen Repository eindeutig sein (inkl. shared/ und archive/).
+2. legacy_id: muss als Feld vorhanden sein, darf aber leer sein (leerer String oder null). Wenn befüllt: im Muster SECPOL-n mit n größer 0 ohne führende Nullen (^SECPOL-[1-9][0-9]*$) und im ganzen Repository eindeutig (dieselbe legacy_id darf nur einmal vorkommen).
+3. status: vorhanden, einer von draft, valid, invalid. invalid nur in archive/, und in archive/ nur invalid. Mit der Option --release ist draft ein Fehler.
+4. order: ganze Zahl größer 0 (kein Text, kein Boolean). Nur in den Bereichen, nicht in shared/ und archive/ (dort muss es fehlen). Im Abschnitt eindeutig, zusammen mit den order-Werten der includes dieses Abschnitts.
+5. roles und labels: Listen (leer erlaubt), jeder Wert muss in config.yaml unter roles bzw. labels stehen. contexts: Liste (leer erlaubt), es gibt noch keine Wertliste, nicht leere contexts nur als WARNING melden.
+6. compliance_mappings: Mapping von Standardname auf Liste von Strings, leer ({}) erlaubt.
+7. requirements: Liste, leer erlaubt. Jeder Eintrag hat eine eindeutige id (R1, R2, ...) und ein Feld rule (Mapping), optional applies_when (Mapping) und type (nur exemption). Eine exemption verweist auf vorhandene Anforderungen der Policy.
+8. text: vorhanden, nicht leerer String. Platzhalter der Form {{ R1.rule.min_length }} müssen sich über requirements auflösen lassen.
+9. Alle zehn Felder müssen immer vorhanden sein (leere Werte sind erlaubt): policy_id, legacy_id, status, order, roles, labels, contexts, compliance_mappings, requirements, text. In shared/ und archive/ ohne order (neun Felder).
+
+## Regeln für Abschnitte und Bereiche
+10. section.yaml: title (nicht leerer String), number (ganze Zahl größer 0), unter Geschwistern eindeutig. Optional includes als Liste von { id, order }, jede id muss in shared/ existieren.
+11. Ein Ordner enthält entweder Unterordner mit section.yaml oder Policy-Dateien und includes, nicht beides. Jeder Unterordner eines Bereichs hat eine section.yaml.
+12. index.yaml (Bereich): title und der Block document mit allen Feldern: version, id, classification, status, owner_role, reviewed_by, approved_by, approved_on, next_revision_date, type. document.id ist im Repository eindeutig. history ist eine Liste von { version, date, changes (Liste) }, neueste zuerst. associated_documents hat superordinate und references. Interne Verweise (id) müssen auf ein vorhandenes document.id zeigen, externe haben name.
+13. document.version und document.approved_on stimmen mit der neuesten Zeile der history überein.
+14. Datumswerte sind Strings im Format "JJJJ-MM-TT" (gültiges Datum). Aktuell stehen noch Rohwerte aus Confluence in den Dateien. Verstöße gegen das Datumsformat deshalb als WARNING melden, mit --strict als ERROR.
+
+## Regeln für das Repository
+15. ids.yaml: highest_ids.PAC entspricht der höchsten tatsächlich vorhandenen PAC-Nummer (alle Policy-Dateien inkl. shared/ und archive/). highest_ids.GLO entspricht dem Glossar (ohne glossary/ ist es 0).
+16. Jede Datei in shared/ wird in mindestens einer section.yaml eingebunden, sonst WARNING.
+
+## Ausgabe
+- Jeder Befund hat: Schweregrad (ERROR oder WARNING), Datei, Code (z.B. MISSING_FIELD, DUPLICATE_ID, BAD_ID_FORMAT), Meldung.
+- Menschenlesbar, gruppiert nach Datei, am Ende eine Zusammenfassung (Anzahl geprüfter Dateien, Fehler, Warnungen, Anzahl je Code).
+- Exit-Code 0 ohne ERROR (Warnungen erlaubt), 1 bei mindestens einem ERROR (mit --strict zählen auch Warnungen), 2 bei internem Fehler.
+- Aufruf: python tools/validate.py [--strict] [--release].
+\end{lstlisting}
+
+\section{Skript zum Erzeugen des Changelogs}
+\label{ki:prompt-changelog}
+
+\textbf{Werkzeug:} Claude Code.
+
+Es wurden zwei Prompts verwendet: das Skript selbst und danach die Anpassung von Ausgabeordner und Dateinamen.
+
+\begin{lstlisting}
+Schreibe ein Skript, das aus zwei Git-Ständen einen Changelog der Policies erzeugt. Es ist für den Zeitpunkt gedacht, nachdem ein Update-Branch in prelive gemerged wurde: verglichen wird der zuletzt veröffentlichte Stand mit dem neuen Stand. Die Pipeline ist nicht Teil der Aufgabe.
+
+Schritt 1: Repository erkunden (nur lesen, noch nichts ändern)
+Lies README.md, docs/format.md, docs/review-prozess.md (Abschnitt Changelog), tools/validate.py und, falls vorhanden, tools/build.py. Finde heraus und halte dich daran:
+- Ordner- und Dateiaufbau (index.yaml je Bereich, section.yaml je Kapitel und Unterkapitel, PAC-n.yaml je Policy, shared/, archive/, ids.yaml, config)
+- wie Kapitelnummern (z. B. 2.13), Reihenfolge (order) und includes aufgelöst werden und wie Platzhalter wie {{ R1.rule.min_length }} im Feld text eingesetzt werden
+- wie die vorhandenen Skripte YAML laden und Fehler melden
+Verwende diese Logik wieder (Import oder gemeinsame Funktion), statt sie zu duplizieren. Ändere vorhandene Skripte nur, wenn eine kleine Auslagerung nötig ist, und sage dann genau, was du geändert hast.
+
+Schritt 2: Skript tools/changelog.py bauen
+Anforderungen:
+1. Aufruf: python tools/changelog.py [--base REF] [--head REF] [--out DIR]. Standard für --head ist HEAD. Standard für --base ist das neueste Tag mit dem Muster release-*. Gibt es keines, nimm main. Existiert die Referenz nicht, brich mit klarer Meldung ab. Standard für --out ist dist.
+2. Beide Stände liest du direkt aus Git (git show bzw. git archive in ein temporäres Verzeichnis), ohne den Arbeitsbaum zu verändern, ohne checkout und ohne Netzwerkzugriff. Nur Python-Standardbibliothek und PyYAML.
+3. Zuordnung der Policies über die policy_id, nicht über Pfad oder Position. Verglichen wird der Gesamtunterschied zwischen beiden Ständen, nicht jeder einzelne Commit.
+4. Verglichen wird der gerenderte Text (Platzhalter bereits eingesetzt), so wie ihn die Webseite zeigt. Der Diff ist wortweise.
+5. Ausgabe: eine Tabelle mit den Spalten ID, Section, Old, New. Section ist die sichtbare Nummer samt Titel (z. B. "2.13 Password Quality Requirements") und der Name des Bereichs. Neuer Text ist grün, gelöschter Text rot und durchgestrichen. Fälle:
+   - Text geändert: Old zeigt den alten Text, New den neuen, mit wortweiser Markierung.
+   - Neue Policy: Old ist leer, New komplett grün.
+   - Gelöschte oder außer Kraft gesetzte Policy (aus dem Bereich entfernt oder nach archive/ verschoben, status invalid): Old zeigt den Text, New ist komplett rot und durchgestrichen.
+   - Policy in anderen Abschnitt verschoben, Text gleich: eine Zeile mit "moved" und alter und neuer Section.
+   - Gemeinsame Policy aus shared/: eine Zeile, in Section stehen alle Stellen, an denen sie eingebunden ist.
+   - Unterkapitel umbenannt: eine Sammelzeile "Section renamed: alter Titel -> neuer Titel, N Policies" statt einer Zeile je Policy.
+   - Nur Metadaten geändert (roles, labels, compliance_mappings, requirements, status, order), Text gleich: nicht in der Haupttabelle. Erzeuge darunter eine zweite, kleine Tabelle "Metadata changes" mit ID, Feld, alter und neuer Wert. Nur order-Änderungen werden nicht aufgeführt.
+   - Keine Änderungen: der Changelog sagt das ausdrücklich ("No changes").
+6. Formate: dist/changelog.html (eigenständige Datei, CSS eingebettet, Druck-Stylesheet, sodass der Browser sie sauber als PDF drucken kann) und dist/changelog.md (gleiche Tabelle, Markdown, Änderungen mit ** und ~~ markiert). HTML sauber maskieren, damit Policy-Texte kein HTML einschleusen. Kopf mit Basis- und Zielstand (Tag bzw. Branch und kurze Commit-Hash) und Erzeugungsdatum.
+7. Sortierung: nach Bereich, dann Section-Nummer, dann order.
+8. Fehlerbehandlung: Lässt sich ein Stand nicht einlesen (kaputtes YAML, doppelte ID), melde klar, welche Datei und welcher Stand, und brich ab. Rückgabewert 0 bei Erfolg, 1 bei Fehlern. Keine Netzwerkzugriffe, keine Secrets, nichts in das Repository schreiben außer in --out.
+9. Code und Kommentare auf Englisch (wie im Repository), kurz und lesbar. Kein Framework, keine neuen Abhängigkeiten außer PyYAML.
+
+Schritt 3: Selbst testen (nichts davon ins Repository committen oder ablegen)
+Lege in einem temporären Verzeichnis ein Git-Repository mit einer Kopie der Struktur an. Erzeuge zwei Stände und prüfe jeden Fall aus Anforderung 5: geänderter Text (auch eine Zahl über requirements und Platzhalter), neue Policy, nach archive/ verschobene Policy, verschobene Policy, gemeinsame Policy, umbenanntes Unterkapitel, reine Metadatenänderung, keine Änderung, kaputtes YAML im Zielstand. Führe außerdem einmal den echten Aufruf gegen das Repository aus (falls es noch kein release-Tag gibt, mit --base main) und gib die Zusammenfassung aus. Öffne die HTML-Datei nicht für mich, aber nenne den Pfad.
+
+Schritt 4: Kurzbericht
+Gib am Ende nur aus: neue und geänderte Dateien, Aufruf mit Beispiel, welche Fälle getestet wurden und mit welchem Ergebnis, bekannte Grenzen, offene Fragen. Kein git commit.
+
+\end{lstlisting}
+
+Anschließend wurde folgender Prompt verwendet, um Ausgabeordner und Dateinamen anzupassen:
+
+\begin{lstlisting}
+Ändere tools/changelog.py: Standard für --out ist changelog/<Jahr>/ (Jahr aus dem Datum von --head, Ordner anlegen). Dateiname release-JJJJ-MM-TT.html und .md, wenn --head ein release-Tag ist, sonst changelog-JJJJ-MM-TT.html und .md mit heutigem Datum. Stelle sicher, dass pac_loader.py, validate.py und build.py den Ordner changelog/ nicht als Bereich behandeln (prüfe, wie Bereiche erkannt werden, und nimm ihn wie shared/, archive/ und tools/ aus). Teste in einem temporären Repo, kein git commit.
+\end{lstlisting}
+
+\section{Formatierung der Texte in LaTeX}
+\label{ki:prompt-latex}
+
+\textbf{Werkzeug:} Claude Code.
+
+Der Prompt steht als Vorlage. Die Platzhalter {Zieldatei}, {Kapitel/Unterkapitel} und {eigener Text} wurden je Lauf ersetzt.
+
+\begin{lstlisting}
+Du bekommst einen Textteil meiner Bachelorarbeit und sollst ihn in das LaTeX-Format des Repositories überführen. Du formatierst nur, du schreibst nicht um.
+
+Schritt 1: Repository erkunden (nur lesen, noch nichts ändern)
+Die Arbeit liegt als LaTeX im Ordner tex. Jedes große Kapitel hat eine eigene .tex-Datei. Finde heraus und halte dich daran:
+- Hauptdatei, Dokumentklasse und eingebundene Pakete
+- wie Abkürzungen verwaltet werden (Paket, Datei des Abkürzungsverzeichnisses, Eintragsformat, Befehl für die Verwendung)
+- wie Zitate funktionieren (Literaturdatei, Zitierbefehl, vorhandene Keys)
+- wie Verweise und Labels benannt sind (Schema der Labels, \ref oder \cref) und welche Labels in bestehenden Dateien bereits referenziert werden (suche nach \ref und \cref)
+- wie Abbildungen, Tabellen, Listings und Anhänge eingebunden werden (Pfade, Umgebungen, Caption-Stil)
+- wie Anführungszeichen, Code im Fließtext und URLs gesetzt werden
+Orientiere dich an den bereits vorhandenen Kapiteln und übernimm deren Konventionen. Erfinde keine eigenen.
+
+Schritt 2: Text einfügen
+Füge den Text in {Zieldatei} unter {Kapitel/Unterkapitel} ein.
+
+Regeln:
+1. Wortlaut: Der Text bleibt inhaltlich und wörtlich unverändert. Nicht umformulieren, kürzen, ergänzen oder "verbessern". Rechtschreib- oder Grammatikfehler korrigierst du nicht, sondern listest sie am Ende auf.
+2. Gliederung: Überschriften auf die richtige Ebene (\chapter, \section, \subsection ...) passend zur Umgebung. Manuelle Nummern im Rohtext (z. B. "3.1.2") entfernst du, LaTeX nummeriert selbst. Jede Überschrift bekommt ein Label nach dem vorhandenen Schema. Wird ein Label in bestehenden Dateien bereits referenziert, verwende genau dieses. Steht eine Überschrift im Rohtext bereits als LaTeX-Befehl mit Label (\section, \subsection, \label), übernimmst du sie unverändert.
+3. Abkürzungen: Beim ersten Vorkommen die im Repo übliche Form, danach den Abkürzungsbefehl. Abkürzungen, die im Text vorkommen und im Verzeichnis fehlen, trägst du im selben Format und an der passenden Stelle (alphabetisch) ein. Keine Duplikate, keine Abkürzungen eintragen, die im Text nicht vorkommen. Gib bei neuen Einträgen die ausgeschriebene Form an, die du verwendet hast.
+4. Zitate: Marker der Form [QUELLE: ...] in den korrekten Zitierbefehl umsetzen. Verwende vorhandene Keys aus der Literaturdatei. Fehlt ein Eintrag, setze \cite{TODO-<name>} und liste ihn auf. Erfinde keine Literatureinträge. Den Marker entfernst du aus dem Text.
+5. Verweise: Auf Kapitel, Abschnitte, Abbildungen, Tabellen und Anhänge mit \ref bzw. \cref (wie im Repo) und passenden Labels nach dem Schema des Repos. Verweise nenne ich im Rohtext oft nach dem Abschnittsnamen (z. B. Abschnitt "Datenmodell"). Existiert das Ziel noch nicht, setze direkt an der Stelle einen Kommentar % TODO: Label fehlt (<verwendetes Label>) und liste es am Ende auf.
+6. Abbildungen und Anhänge: Marker der Form [ABB: Name | Beschreibung] werden als Abbildung (Umgebung mit \caption und \label) eingefügt. Marker der Form [ANHANG: Name | Beschreibung] werden als Verweis auf den Anhang gesetzt (z. B. "siehe Anhang X" mit \ref) und, falls im Repo üblich, im Anhang eingebunden. Steht vor dem | ein Name, verwende ihn. Ist der Name leer, setze an der Stelle einen Kommentar % TODO: Name fehlt (<Beschreibung>). Erfinde keine Dateinamen. Den Marker entfernst du aus dem Text, der Text drum herum bleibt unverändert.
+7. Typografie: Anführungszeichen, Gedankenstriche, geschützte Leerzeichen (z. B. bei "z. B.", Zahlen mit Einheit) und Sonderzeichen (&, %, _, #, $) korrekt maskieren. Befehle, Dateinamen und Code im Fließtext mit \texttt bzw. dem im Repo üblichen Befehl, URLs mit \url. Aufzählungen als itemize bzw. enumerate.
+8. Eingriffe: Ändere nur die Zieldatei und das Abkürzungsverzeichnis. Keine anderen Kapitel, keine Präambel, keine Pakete, kein git commit.
+9. KI-Entwurf (optional, nur wenn im Text vorhanden): Marker der Form [KI-ENTWURF: Tool, Hersteller, Datum] am Ende eines Abschnitts werden als Fußnote hinter dem letzten Satzzeichen des Abschnitts gesetzt und aus dem Text entfernt. Die Fußnote lautet: \footnote{Dieser Abschnitt wurde mit KI erstellt (<Tool, Hersteller>, <Datum>). Prompt und Dialog siehe Anhang~\ref{anh:ki-verzeichnis}.} Verwende das vorhandene Label des KI-Verzeichnisses, falls es existiert. Sonst setze das Label anh:ki-verzeichnis und einen Kommentar % TODO: Anhang KI-Verzeichnis fehlt.
+10. Tabellen: Marker der Form [TABELLE: Name | Beschreibung] stehen vor Zeilen, deren Spalten durch | getrennt sind (erste Zeile = Kopfzeile, Ende bei der nächsten Leerzeile). Setze sie als table-Umgebung mit tabular (booktabs, im Repo übliche Pakete und Caption-Stil), \caption aus der Beschreibung und \label tab:<Name>. Wähle Spaltenbreiten so, dass die Tabelle nicht über den Rand läuft, Dateinamen und Feldnamen in den Zellen mit \texttt. Verweise im Text wie "die folgende Tabelle" ersetzt du durch \ref auf dieses Label, falls es der Text so nennt. Der Marker und die Rohzeilen werden aus dem Text entfernt.
+
+Schritt 3: Kurzbericht
+Gib am Ende nur aus: geänderte Dateien, neu eingetragene Abkürzungen, TODO-Platzhalter (Zitate, Verweise auf nicht vorhandene Ziele, Abbildungs- und Anhangnamen), gefundene Rechtschreibfehler (ohne Korrektur im Text).
+
+Hier ist mein Text:
+{eigener Text}
+\end{lstlisting}
+
+\section{Kapitel 4.2 Datenmodell (KI-Entwurf)}
+\label{ki:prompt-datenmodell}
+
+\textbf{Werkzeug:} Claude (Chat), Claude Sonnet 5.5.
+
+Der Text zu diesem Abschnitt entstand aus dem folgenden Prompt und den darin enthaltenen Informationen des Verfassers zum Datenmodell (Ordner, Dateien, Felder, Regeln). Der erzeugte Text wurde als Entwurf in die Arbeit übernommen.
+
+\begin{lstlisting}
+Aufgabe:
+Schreibe mir einen Text für das folgende Kapitel.
+
+Kapitel:
+\section{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping}
+
+Grundlage:
+Verwende dafür die folgenden Informationen zum Datenmodell.
+
+Ordner und Dateien
+
+Ordnernamen sind technisch: klein, mit Bindestrich, ohne Umlaute und Leerzeichen, ohne Nummern (z.B. supply-chain). Die Anzeigenamen stehen in den Metadateien.
+Jeder Ordner oberhalb der Policies hat eine Metadatei: der Bereich eine index.yaml, Kapitel und Unterkapitel eine section.yaml. Ein Ordner enthält entweder Unterordner mit section.yaml oder Policy-Dateien und includes, nicht beides.
+Ein neues Kapitel oder Unterkapitel ist ein neuer Ordner mit section.yaml und läuft durch den Review-Prozess.
+Eine Policy ist eine Datei, benannt nach ihrer ID (PAC-1.yaml), mit Metadaten und Text (Feld text, Markdown). Sie hat keinen eigenen Namen, sie heißt wie ihr Unterkapitel.
+Alle Inhalte (Texte, Titel, Rollen) sind englisch.
+
+IDs
+
+Policies: PAC-n, Glossareinträge: GLO-n. Fortlaufende Nummer ohne führende Nullen (PAC-1, PAC-1337).
+Die ID enthält keine Position und ändert sich beim Verschieben nicht. IDs werden nie wiederverwendet, auch nicht aus dem Archiv.
+Die alte Ticketnummer steht optional als legacy_id (z.B. SECPOL-123).
+Die höchste vergebene Nummer steht in ids.yaml. Wer eine neue Policy anlegt, nimmt die nächste Nummer und trägt sie dort im selben Merge Request ein (siehe README, "Neue Policy anlegen").
+
+Reihenfolge und Nummern
+
+Nummer und Titel eines Kapitels oder Unterkapitels stehen in dessen section.yaml, die sichtbare Nummer setzt der Build zusammen (z.B. 2.13).
+Policies werden nach order sortiert (unsichtbar, eindeutig im Abschnitt, fortlaufend 1, 2, 3, ...).
+
+Gemeinsame Tickets (shared/)
+
+Tickets mit gleichem Key und gleichem Text in mehreren Dokumenten liegen einmal in shared/ und werden in der section.yaml per includes mit id und order eingebunden.
+Anderer Wortlaut heißt andere Policy, auch bei ähnlicher Aussage.
+
+Status und Archiv
+
+status ist draft, valid oder invalid (wie bisher im Ticketsystem). draft gibt es nur im Update-Branch, vor einem Release darf keine Policy mehr draft sein.
+Ungültige Policies liegen in archive/ und werden nicht gebaut. Im Changelog erscheinen sie wie eine Löschung.
+
+Kontrollierte Werte
+
+roles (z.B. PLAN, BUILD, RUN, Datacenter, HR), labels (Art der Policy, z.B. TOM, GDPR) und contexts (unter welchen Umständen eine Policy gilt, für einen späteren Fragebogen) kommen aus festen Listen. Unbekannte Werte lehnt die Prüfung ab.
+
+Datumsformat
+
+Alle Datumsangaben stehen als "JJJJ-MM-TT" in Anführungszeichen (z.B. "2026-07-29"). Die Anführungszeichen verhindern, dass YAML ein Datumsobjekt daraus macht.
+
+Zahlen im Text
+
+Werte, die maschinell geprüft werden, stehen nur einmal in requirements der Policy-Datei und werden im Text (Feld text) per Platzhalter eingesetzt (z.B. {{ R1.rule.min_length }}). So können sich Text und Prüfwert nicht widersprechen.
+Anforderungen mit Bedingungen oder Ausnahmen stehen strukturiert im Block requirements (IDs R1, R2, ..., ansprechbar als PAC-1.R1).
+Dateien
+index.yaml (Bereich = Dokument)
+
+Metadaten des Dokuments, wie heute im Kopf der Wikiseite:
+
+yaml
+title: "Security Policy - User"
+document:
+  version: "5.0"
+  id: "CTO.TOIS.User"
+  classification: internal
+  status: approved
+  owner_role: "Teamlead SCM"
+  reviewed_by: "VP Business IT (2025)"
+  approved_by: "CISO"
+  approved_on: "2026-07-29"
+  next_revision_date: "2027-07-29"
+  type: "Tactical Document"
+history:                       # von Hand gepflegt, neueste Version oben
+  - version: "5.0"
+    date: "2026-07-29"
+    changes: ["Formatting adjustments", "No content changed"]
+associated_documents:
+  superordinate: [ { id: "CTO.TOIS.TLP" } ]
+  references: [ { id: "CTO.TOIS.SecOrg" }, { name: "Glossary - Information Security" } ]
+
+Die einzelnen Policies haben kein eigenes Prüfdatum, alle Policies eines Dokuments werden zum next_revision_date des Dokuments geprüft. Hinweis: Im PoC stehen die Rohwerte aus dem Ist-Zustand in den Dateien (u.a. Datumsangaben im Originalformat), die Umstellung auf das ISO-Format folgt.
+
+section.yaml (Kapitel, Unterkapitel)
+yaml
+title: "Password Quality Requirements"
+number: 13
+includes:                      # optional, Policies aus shared/
+  - { id: PAC-7, order: 1 }
+Policy-Datei PAC-n.yaml
+yaml
+policy_id: PAC-1
+legacy_id: SECPOL-821          # optional
+status: valid                  # draft | valid | invalid
+order: 2
+roles: ["plan", "build"]
+labels: ["TOM"]
+compliance_mappings:
+  iso27001_2022: ["A.5.15", "A.8.5"]
+requirements:                  # optional, nur wo Bedingungen oder Prüfwerte nötig sind
+  - id: R1
+    rule: { min_length: 10 }
+text: |                        # Markdown, wörtlich aus dem Ticket
+  The password length must be at least {{ R1.rule.min_length }} characters.
+
+Das Feld text enthält den Text als Markdown ohne eigene Überschrift (der Name kommt aus dem Unterkapitel). Alle Zeilen im Block gleich weit einrücken, keine Tabs.
+
+ids.yaml (höchste vergebene IDs)
+yaml
+highest_ids:
+  PAC: 14
+  GLO: 0
+
+Die Datei liegt im Hauptordner. Sie hält die höchste bisher vergebene Nummer je Typ fest, damit niemand im Repository danach suchen muss. Wer eine neue Policy anlegt, erhöht die Zahl im selben Merge Request. Die Pipeline prüft, dass die Zahl mit der höchsten tatsächlich vorhandenen ID übereinstimmt (Dateien in den Bereichen, in shared/ und in archive/), und schlägt sonst mit einer klaren Meldung fehl. Legen zwei Branches parallel eine neue ID an, entsteht ein Merge-Konflikt in derselben Zeile, und die doppelte ID fällt sofort auf.
+\end{lstlisting}
+
+\section{Kapitel 4.1, Abschnitt "Auswahl der Ablage" (KI-Entwurf)}
+\label{ki:prompt-auswahl-ablage}
+
+\textbf{Werkzeug:} Claude (Chat), Claude Sonnet 5.5.
+
+Die Entscheidung für Git, die Kandidaten und die Kriterien stammen vom Verfasser. Claude hat den Text des Verfassers zu diesem Abschnitt neu formuliert. Der Prompt lautete sinngemäß:
+
+\begin{lstlisting}
+Aufgabe:
+Passe die Formulierungen in meinem Text so an, dass er sich flüssiger liest. Verbessere besonders den Teil mit der Auswahl, da ich mit diesem nicht zufrieden bin.
+
+Text:
+Nach der Evaluation der verschiedenen Ablagen, ist die Wahl auf Git gefallen.
+Durch bereits bestehende Git-Systeme im Unternehmen, ist keine neue Implementierung notwendig.
+Die größten Stärken von Git überwiegen den Stärken der Datenbank.
+Eine Mischung der beiden Ansätze in der Zukunft ist nicht ausgeschlossen, jedoch nicht für den ersten Schritt
+in ein neues System, sowie den Umfang dieser Arbeit geeignet.
+Im folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.
+\end{lstlisting}
