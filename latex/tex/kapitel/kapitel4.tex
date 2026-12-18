@@ -34,7 +34,7 @@ Folgende Annahmen beeinflussen die Bewertung der Ablagen:
     oder Gruppen geregelt (V-05). Im Ticketsystem kann aktuell jeder mit Schreibrecht etwas ändern, die Kontrolle hierzu ist nur organisatorisch.
     \item Die Belegschaft greift nicht selbst auf die Ablage zu. Sie liest die einzelnen Dokumente auf einer Webseite, in einem \ac{pdf}-Export oder
     auf einer Wikiseite. Die ausgewählte Bereitstellung liest die Daten ein und zeigt sie an.
-    \item Eine Git-Plattform mit Merge- bzw. Pull-Requests ist im Unternehmen vorhanden.
+    \item Eine Git-Plattform mit Merge-Requests (MR) ist im Unternehmen vorhanden.
     \item Das bestehende Ticket- und Wikisystem ist die Ausgangslage und kein Kandidat für den neuen Ablageort. Als Gegenprobe wird lediglich ein Nachfolgesystem im Stil des heutigen Wikis betrachtet.
 \end{itemize}
 
@@ -43,7 +43,7 @@ Folgende Annahmen beeinflussen die Bewertung der Ablagen:
 
 Folgende Ablagen wurden evaluiert:
 \begin{itemize}
-    \item Git-Repository: Richtlinien als strukturierte \ac{yaml}-Dateien in einem Repository. Review über Merge- bzw. Pull-Requests, 
+    \item Git-Repository: Richtlinien als strukturierte \ac{yaml}-Dateien in einem Repository. Review über Merge-Requests, 
     Freigabe über Branches oder Tags. Bearbeitung über das Webinterface oder lokal mit Git-Client. 
     \item Datenbank: Richtlinien und Metadaten als Datensätze, Pflege über eine eigene Oberfläche.
     \item Mischung aus Git-Repository und Datenbank: Git-Repository als Quelle der Wahrheit, zusätzlich eine Datenbank als abgeleitete Leseansicht und Grundlage für eine API.
@@ -56,7 +56,7 @@ Folgende Ablagen wurden evaluiert:
 
 Git als Ablage erfüllt alle wichtigen Anforderungen nativ.
 Die Versionierung ist der Kern von Git. Offene Textformate lassen sich in andere Formate, wie \zb{} \ac{pdf} oder \ac{json}, exportieren.
-Ebenso verfügt Git über Merge- bzw. Pull-Requests und somit über einen integrierten Review-Prozess, der die Gegenüberstellung von Änderungen ermöglicht.
+Ebenso verfügt Git über Merge-Requests und somit über einen integrierten Review-Prozess, der die Gegenüberstellung von Änderungen ermöglicht.
 Die Dateien lassen sich einfach in einer Ordnerstruktur ablegen. Zum Auslesen kann man neben dem lokalen Klonen des Repositories auch die Weboberfläche
 benutzen, um einzelne Dateien herunterzuladen oder anzuschauen. Die Maschinenlesbarkeit der Richtlinien ergibt sich aus dem gewählten Format in der Ablage.
 Alle Änderungen sind an der Historie erkennbar und lassen sich auf einzelne Personen zurückführen.
@@ -129,12 +129,13 @@ Die übrigen Alternativen fallen aus folgenden Gründen zurück:
 \end{itemize}
 
 Die Schwächen von Git lassen sich beherrschen. Ein Prüfskript erkennt fehlerhafte Metadaten bei jeder Änderung, und der Branch-Schutz stellt sicher, dass Änderungen nur über den Review-Prozess in den freigegebenen Bestand gelangen.
-Offen ist noch, auf welchem Weg der \ac{ciso} Änderungen freigibt, beispielsweise über ein eigenes Konto in der Plattform.
+Der \ac{ciso} gibt die Änderungen frei, indem er im Merge-Request als Reviewer gesetzt wird. Dafür benötigt er lediglich ein Konto in der Plattform.
 Die Entscheidung würde anders ausfallen, wenn viele Mitarbeitende ohne technische Vorkenntnisse Policies direkt bearbeiten sollen, wenn Leserechte pro Policy nötig wären oder wenn komplexe Abfragen den Alltag bestimmen.
 Dies ist nach heutigem Stand nicht der Fall.
 Eine Mischung aus Git und Datenbank ist als spätere Ausbaustufe nicht ausgeschlossen, falls Suche und Filter beim einfachen Einlesen der Dateien an Grenzen stoßen.
 Für den ersten Schritt in ein neues System sowie für den Umfang dieser Arbeit ist sie jedoch nicht geeignet.
-Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.\footnote{Entwurf erstellt mit Claude Sonnet 5.5, Anthropic, 16.12.2026. Prompt und Dialog siehe Anhang~\ref{anh:ki-verzeichnis}.}
+Im Folgenden wird beschrieben, wie die Ablage in Git umgesetzt werden kann und welche Anforderungen an das Datenmodell gestellt werden.
+[KI-ENTWURF: Claude Sonnet 5.5, Anthropic, 16.12.2026]
 
 \section{Datenmodell: IDs, Referenzstabilität, Metadaten, Rollen-Mapping}
 \label{sec:datenmodell}
@@ -176,7 +177,7 @@ Die ID zeigt außerdem den Typ des Eintrags an, sodass Policies und Glossareintr
 Die bisherige Ticketnummer steht optional als legacy_id (z. B. SECPOL-123) in der Policy-Datei, damit die alte Kennung zugeordnet werden kann.
 
 Damit niemand im Repository nach der höchsten vergebenen Nummer suchen muss, steht sie in der Datei ids.yaml im Hauptordner.
-Wer eine neue Policy anlegt, nimmt die nächste Nummer und erhöht den Wert im selben Merge Request.
+Wer eine neue Policy anlegt, nimmt die nächste Nummer und erhöht den Wert im selben MR.
 Die Pipeline prüft, dass der Wert mit der höchsten tatsächlich vorhandenen ID übereinstimmt, und zwar über die Bereiche, shared/ und archive/.
 Legen zwei Branches parallel eine neue ID an, entsteht ein Merge-Konflikt in derselben Zeile, und die doppelte ID fällt sofort auf.
 
@@ -270,7 +271,7 @@ Um die technische Korrektheit zu wahren und mögliche Probleme mit der Bereitste
 Dieser dient lediglich zum technischen Testen und als Vorstufe zu main. Wie der main-Branch enthält er alle geltenden und freigegebenen Policies.
 
 Für jedes Update wird ein neuer Update-Branch angelegt. Der Update-Branch ist ebenfalls geschützt und nicht direkt bearbeitbar.
-Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch. Nachdem die Änderungen committet wurden, können sie im Merge-Request (MR) diskutiert und im Nachgang angepasst werden.
+Einzelne Änderungen erzeugen ebenfalls einen neuen Change-Branch. Nachdem die Änderungen committet wurden, können sie im MR diskutiert und im Nachgang angepasst werden.
 Anschließend werden die Änderungen in den Update-Branch gemerged.
 Die vier Arten von Branches und ihre Aufgaben fasst die folgende Tabelle zusammen. Welche Regeln für die einzelnen Branches gelten, folgt im Abschnitt „Schutzregeln für Branches“.
 
@@ -286,11 +287,11 @@ Dieser zeigt bereits alle Änderungen durch die Git-Versionierung an.
 Beim MR ist der CISO als Reviewer gesetzt. Merged er diesen anschließend, so gelten die Policies offiziell als freigegeben.
 Um die Freigabe später nachzuweisen, wird die Git-Historie verwendet.
 
-Anschließend wird automatisch ein Changelog anhand der Git-Diffs erstellt und im Repository hinterlegt.
+Anschließend erstellt ein Skript einen Changelog anhand der Git-Diffs und im Repository hinterlegt.
 Der Changelog nimmt die Änderungen aus der Git-Historie und stellt diese übersichtlich und visuell gut erkennbar dar. Alter Text wird rot und durchgestrichen markiert, neuer Text wird grün.
 Dieser wird später bei der Kommunikation zum Review oder Update mit der Belegschaft geteilt.
 
-Sind auf prelive alle notwendigen Tests und Überprüfungen bestanden, so wird der Stand von prelive in main gemerged, um die einzige Quelle der Wahrheit zu wahren.
+Sind auf prelive alle notwendigen Tests und Überprüfungen bestanden, so wird der Stand von prelive durch einen Maintainer in main gemerged, um die einzige Quelle der Wahrheit zu wahren.
 Beide Branches sollten im Nachgang den gleichen Inhalt besitzen.
 
 \subsection{Regeln}
@@ -342,7 +343,7 @@ Es gibt vier verschiedene Rollen, die am Prozess beteiligt sind:
     \item Autor: Ein Autor ist der Verfasser einer Änderung auf einem Change-Branch. Er erstellt Änderungen, die er im Nachgang mit dem Erstellen eines MR in den Update-Branch mergen lassen kann.
     \item Reviewer: Ein Reviewer ist ein Beteiligter im Update- bzw. Review-Prozess. Er überprüft die Änderungen eines Autors und genehmigt das Mergen dieser Änderungen in den Update-Branch.
     \item CISO: Der CISO gibt die Änderungen der Policies final frei und setzt sie damit in Kraft. Er ist nur am Ende des Updates bzw. Reviews beteiligt, um die Policies für den Merge in prelive freizugeben.
-    \item Maintainer: Maintainer sind stark involvierte Mitglieder des GRC-Teams, die das Repository als Ganzes verwalten. Sie erstellen und mergen am Ende einen MR, um die Änderungen final in main zu mergen.
+    \item Maintainer: Maintainer sind stark involvierte Mitglieder des GRC-Teams, die das Repository als Ganzes verwalten. Sie mergen am Ende den MR von prelive nach main, um die Änderungen final zu veröffentlichen. Den MR erstellt eine andere Person, da niemand den eigenen MR merged.
 \end{itemize}
 
 Alle Rollen können aktiv am Update-Prozess beteiligt sein. Ein Maintainer kann ebenfalls Autor oder Reviewer einer Änderung sein.
