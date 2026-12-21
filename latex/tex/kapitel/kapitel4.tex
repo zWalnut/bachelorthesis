@@ -418,5 +418,31 @@ Alle Rollen können aktiv am Update-Prozess beteiligt sein. Ein Maintainer kann 
 \section{Bereitstellungskonzept}
 \label{sec:bereitstellungskonzept}
 
+Das Bereitstellungskonzept beschreibt, wie die Policy-Dokumente der Belegschaft bereitgestellt werden.
+Dabei gibt es zwei Zielgruppen mit unterschiedlichen Anforderungen.
+
+Die erste Zielgruppe ist die breite Belegschaft, die nicht zwingend technikaffin ist. Ihr müssen die Policies auf einfachste und unkomplizierteste Weise bereitgestellt werden.
+Dafür wird per Skript eine kleine statische Webseite aus den Policies erzeugt.
+Sie orientiert sich am bisherigen Aufbau der Sicherheitsrichtlinien im Wikisystem und ist der Belegschaft somit von Anfang an vertraut. Zusätzlich lassen sich die Sicherheitsrichtliniendokumente als PDF exportieren.
+Außerdem soll das Git-Repository in den Datenbestand eines bereits bestehenden Compliance-Chatbots integriert werden. So kann die Belegschaft Fragen zu den Policies direkt an den Chatbot stellen.
+
+Die zweite Zielgruppe sind technikaffinere und in der Entwicklung tätige Mitarbeitende. Sie möchten die Policies gegebenenfalls direkt in ihre Werkzeuge und Arbeitsabläufe einbinden.
+Dafür wird das Repository, in dem alle Policies liegen, der Belegschaft mit Leserechten (read-only) zur Verfügung gestellt. Interessierte Mitarbeitende können das Repository somit direkt per Request ansprechen (mehr dazu im Abschnitt „Evaluation“)
+oder es klonen und lokal damit arbeiten.
+Weitere Möglichkeiten, zum Beispiel eine API oder ein MCP-Server, sind denkbar, aber nicht Teil dieser Arbeit.
+
 \section{Automatisierungsansatz für Compliance-Prüfung (Ansatzvergleich, PoC-Wahl)}
 \label{sec:automatisierung}
+
+Das Ziel des PoC ist die automatische Prüfung einer Policy gegen die Konfiguration eines Systems. Geprüft wird die Konfiguration selbst und nicht der Code.
+Voraussetzung dafür ist der Block requirements in der jeweiligen Policy (siehe Abschnitt „Maschinenprüfbare Anforderungen“).
+Aus den in das neue System übertragenen Policies wurden mehrere Kandidaten auf ihre Durchführbarkeit geprüft.
+Die möglichen Kandidaten sind sehr passwort- und technikbezogen. Die breitere Masse der Policies ist verhaltensbasiert und lässt sich nicht automatisch prüfen.
+
+Für den PoC gibt es zwei Eingaben: die YAML-Datei der Policy mit ihren requirements und die Konfigurationsdatei des zu prüfenden Systems.
+Als Beispiel dient die Passwort-Policy, die gegen einen selbst erzeugten Keycloak-Realm-Export ohne echte Daten geprüft wird.
+Das Skript wertet die requirements der YAML-Datei gegen die Werte der Konfigurationsdatei aus. Es vergleicht diese und gibt zurück, ob die Anforderung erfüllt ist oder nicht.
+
+Der Inhalt von rule und applies_when ist im Datenmodell bewusst frei gehalten. Das Vokabular der Schlüssel wächst daher mit den Prüfungen.
+Welche Anforderungen sich automatisch prüfen lassen, hängt zusätzlich davon ab, ob das Zielsystem sie in seiner Konfiguration abbilden kann.
+Der Nutzen des strukturierten Formats für den Einsatz von KI, insbesondere für den Tokenverbrauch, wird gesondert untersucht (siehe Abschnitt „Evaluation“).

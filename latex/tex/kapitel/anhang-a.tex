@@ -1,6 +1,5 @@
-% KI-Hilfsmittelverzeichnis (Anhang), Entwurf Stand 18.12.2026
-% Benötigt: longtable, array, hyperref (für \hypertarget und \url). Als Anhang einbinden (nach \appendix).
-% Offene Angaben sind mit \textbf{[TODO: ...]} markiert und vor Abgabe zu ersetzen.
+% KI-Hilfsmittelverzeichnis (Anhang), Stand 18.12.2026
+% Benötigt: longtable, array, hyperref. Verweist auf KI-Prompts.tex (Label anh:ki-prompts). Als Anhang einbinden (nach \appendix).
 
 \chapter{KI-Hilfsmittelverzeichnis}
 \label{anh:ki-verzeichnis}
@@ -17,7 +16,7 @@ Die folgenden Verzeichnisse dokumentieren den Einsatz von KI-Systemen nach dem L
 \endhead
 Atlassian-MCP (\texttt{mcp-atlassian}, Community-Server, nur lesend; Werkzeug für den Zugriff, kein eigenes KI-System)
   & sooperset (Open Source)
-  & 0.24.10 \textbf{[TODO: Version gegenprüfen]}
+  & 0.24.10
   & \url{https://github.com/sooperset/mcp-atlassian} \\
 \addlinespace
 Claude (Chat)
@@ -32,12 +31,12 @@ Claude Code (Zugriff über das API-Gateway des Unternehmens)
 \addlinespace
 Gemini bzw. Google-Suche mit KI-Antwort
   & Google
-  & \textbf{[TODO: Version, falls ersichtlich]}
+  & Nutzung Oktober bis Dezember 2026 (keine Versionsangabe verfügbar)
   & \url{https://gemini.google.com} \\
 \addlinespace
 NotebookLM
   & Google
-  & \textbf{[TODO: Stand bzw. Datum der Nutzung]}
+  & Nutzung Oktober bis Dezember 2026 (keine Versionsangabe verfügbar)
   & \url{https://notebooklm.google.com} \\
 \bottomrule
 \caption{Verwendete KI-Hilfsmittel (alphabetisch)}
@@ -54,43 +53,31 @@ NotebookLM
 \endhead
 Entwicklung von Ideen, Grundkonzeption, Strukturierung
   & Claude (Chat), Gemini, NotebookLM
-  & Diskussion und Entwürfe als Anregung für Gliederung, Datenmodell (Aufbau der Policy-Dateien, Felder, Ordnerstruktur), Review-Prozess und Anforderungen samt Bewertungsmaßstäben. Alle Entscheidungen, die Problemanalyse und die Auswahl trifft der Verfasser. Betroffen: Gliederung, Kapitel 3 (Ist-Analyse, Zielsetzung, Anforderungen, Bewertungsmaßstäbe), Kapitel 4 und 5. Ein von Claude erstellter Rohentwurf diente als Anregung für die Abschnitte 3.2 bis 3.5. Für Kapitel 4.1 wurden die vom Verfasser vorgegebenen Kandidaten, Kriterien und Einschätzungen von Claude in einem Arbeitsdokument (Vergleich der Ablagen) zusammengeführt und um eine zweite Meinung zu Kriterien und Bewertung ergänzt. Das Dokument diente als Grundlage für den Text, die Entscheidung für Git hat der Verfasser getroffen. \textbf{[TODO: alte Gliederungsentwürfe aus NotebookLM und Gemini ergänzen, falls verwendet]} \\
+  & Diskussion und Entwürfe als Anregung für Gliederung, Datenmodell (Aufbau der Policy-Dateien, Felder, Ordnerstruktur), Review-Prozess und Anforderungen samt Bewertungsmaßstäben. Alle Entscheidungen, die Problemanalyse und die Auswahl trifft der Verfasser. Betroffen: Gliederung, Kapitel 3 (Ist-Analyse, Zielsetzung, Anforderungen, Bewertungsmaßstäbe), Kapitel 4 und 5. Ein von Claude erstellter Rohentwurf diente als Anregung für die Abschnitte 3.2 bis 3.5. Für Kapitel 4.1 wurden die vom Verfasser vorgegebenen Kandidaten, Kriterien und Einschätzungen von Claude in einem Arbeitsdokument (Vergleich der Ablagen) zusammengeführt und um eine zweite Meinung zu Kriterien und Bewertung ergänzt. Das Dokument diente als Grundlage für den Text, die Entscheidung für Git hat der Verfasser getroffen. \\
 \addlinespace
 Literatursuche
   & NotebookLM, Google-Suche mit KI-Antwort
-  & Vorschläge für Quellen zu Policy as Code, Standards, RAG, MCP und Design Science Research. Jede übernommene Quelle wurde vom Verfasser über Link oder DOI geprüft und gelesen \textbf{[TODO: nur stehen lassen, wenn zutreffend]}. Zur Form eines Literatureintrags (ISO 27001) wurde eine KI-Antwort der Google-Suche herangezogen. Betroffen: Kapitel 2 und 3 sowie das Literaturverzeichnis. \\
+  & Vorschläge für Quellen zu Policy as Code, Standards, RAG, MCP und Design Science Research. Zur Form eines Literatureintrags (ISO 27001) wurde eine KI-Antwort der Google-Suche herangezogen. Betroffen: Kapitel 2 und 3 sowie das Literaturverzeichnis. \\
 \addlinespace
 Literaturanalyse
-  & \textbf{[TODO: NotebookLM?]}
-  & \textbf{[TODO: nur eintragen, wenn Quellen mit KI zusammengefasst oder ausgewertet wurden]} \\
+  & NotebookLM
+  & NotebookLM hat die vorgeschlagenen Quellen zusammengefasst. Auf Grundlage dieser Zusammenfassungen hat der Verfasser die für die Arbeit relevanten Quellen ausgewählt. Betroffen: Kapitel 2 und 3 sowie das Literaturverzeichnis. \\
 \addlinespace
 Datensammlung, Datenanalyse
   & Claude Code, Atlassian-MCP
-  & Überführung der Policies aus Ticketsystem und Wiki in das Zielformat. Der Policytext wurde wortgleich übernommen. Die Ergebnisse wurden stichprobenartig geprüft \textbf{[TODO: Art der Prüfung ergänzen]}. Auswertung der Messungen im Experiment (Tokens, Zeit): \textbf{[TODO: ergänzen, wenn durchgeführt]}. Betroffen: Kapitel 5.1, 5.2 und 6. \\
+  & Überführung der Policies aus Ticketsystem und Wiki in das Zielformat. Der Policytext wurde wortgleich übernommen. Die Texte in den YAML-Dateien wurden stichprobenartig mit den Originaltexten verglichen, indem beide nebeneinander gelegt und auf Übereinstimmung geprüft wurden. Außerdem suchte Claude Code in den überführten Policies nach Kandidaten für maschinenprüfbare Anforderungen. Die Prompts stehen im Anhang~\ref{anh:ki-prompts}. Betroffen: Kapitel 5.1, 5.2 und 6. \\
 \addlinespace
 Generierung von Programmcode
   & Claude Code
-  & Prüfskript für die YAML-Dateien, Skript zum Erzeugen der Webseite, Changelog, Skript für die Compliance-Prüfung \textbf{[TODO: ergänzen, sobald vorhanden]}. Agenten haben den Code geprüft. Der Verfasser hat die Befunde bewertet, über Änderungen entschieden und das Ergebnis getestet. Die Prompts stehen im Anhang. Betroffen: Kapitel 5.3 bis 5.6 und 6. \\
-\addlinespace
-Berechnungen
-  & ---
-  & \textbf{[TODO: keine, sonst ergänzen]} \\
+  & Prüfskript für die YAML-Dateien, Skript zum Erzeugen der Webseite und Skript zum Erzeugen des Changelogs. Der Code wurde überwiegend durch weitere Agenten gegengeprüft. Zusätzlich hat der Verfasser den Code grob manuell durchgelesen, auf Unstimmigkeiten geprüft und das Ergebnis getestet. Er hat die Befunde bewertet und über Änderungen entschieden. Die Prompts stehen im Anhang~\ref{anh:ki-prompts}. Betroffen: Kapitel 5.3 bis 5.6 und 6. \\
 \addlinespace
 Formulierung, Übersetzung, Korrektur, Zusammenfassung von Texten
   & Claude (Chat), Claude Code
-  & Überprüfung von Rechtschreibung und Grammatik sowie Formulierungshilfe, um den Text flüssiger zu gestalten. Inhalt, Aussagen und Argumentation stammen vom Verfasser. Betroffen: Kapitel 1, 3 und 4 \textbf{[TODO: weitere Kapitel ergänzen]}. Der Prompt steht im Anhang. Passagen, die auf einem KI-Entwurf beruhen, sind im Text mit einer Fußnote gekennzeichnet: \hypertarget{ki:kap4-1-auswahl}{Abschnitt \glqq Auswahl der Ablage\grqq{} in Kapitel 4.1}, Entwurf auf Grundlage des Textes des Verfassers. \hypertarget{ki:kap4-2-datenmodell}{Abschnitt \glqq Datenmodell\grqq{} (Kapitel 4.2 einschließlich aller Unterabschnitte)}, Entwurf auf Grundlage der vom Verfasser vorgegebenen Informationen zum Datenmodell. \\
+  & Überprüfung von Rechtschreibung und Grammatik sowie Formulierungshilfe, um den Text flüssiger zu gestalten. Inhalt, Aussagen und Argumentation stammen vom Verfasser. Betroffen: Kapitel 1, 3 und 4. Der Prompt steht im Anhang~\ref{anh:ki-prompts}. Passagen, die auf einem KI-Entwurf beruhen, sind im Text mit einer Fußnote gekennzeichnet: Abschnitt \glqq Auswahl der Ablage\grqq{} in Kapitel 4.1 (Prompt: Abschnitt~\ref{ki:prompt-auswahl-ablage}), Entwurf auf Grundlage des Textes des Verfassers. Abschnitt \glqq Datenmodell\grqq{} (Kapitel 4.2 einschließlich aller Unterabschnitte; Prompt: Abschnitt~\ref{ki:prompt-datenmodell}), Entwurf auf Grundlage der vom Verfasser vorgegebenen Informationen zum Datenmodell. \\
 \addlinespace
 Formatierung in LaTeX
   & Claude Code
-  & Überführung der fertigen Texte in das LaTeX-Format des Repositories (Überschriften, Verweise, Abkürzungen, Zitate), ohne den Wortlaut zu ändern. Der Prompt steht im Anhang. Betroffen: alle Kapitel. \\
-\addlinespace
-Erstellung von Grafiken
-  & \textbf{[TODO: offen]}
-  & \textbf{[TODO: eintragen, falls Abbildungen mit KI erzeugt werden]} \\
-\addlinespace
-Vorbereitung der Kolloquiumspräsentation
-  & \textbf{[TODO: offen]}
-  & \textbf{[TODO: später ergänzen]} \\
+  & Überführung der fertigen Texte in das LaTeX-Format des Repositories (Überschriften, Verweise, Abkürzungen, Zitate), ohne den Wortlaut zu ändern. Der Prompt steht im Anhang~\ref{anh:ki-prompts}. Betroffen: alle Kapitel. \\
 \bottomrule
 \caption{Einsatz der KI-Systeme nach Arbeitsschritten}
 \label{tab:ki-einsatz}
