@@ -8,19 +8,20 @@ Informationssicherheit gehört heute zu den zentralen Aufgaben eines Unternehmen
 Neben der allgemein bekannten technischen Sicherheit gibt es die weniger sichtbare organisatorische Sicherheit.
 Sie ist für die Gewährleistung von Informationssicherheit ebenso wichtig wie die technische Sicherheit.
 Um Sicherheitsrisiken systematisch zu steuern, etablieren Organisationen oftmals ein \ac{isms} \cite{iso27001}.
-In diesem werden Vorgaben in Form organisatorischer und operationaler Sicherheitsrichtlinien dokumentiert.
-Im Folgenden werden die Begriffe Sicherheitsrichtlinie und Security Policy synonym verwendet.
+In diesem werden organisatorische und operative Sicherheitsvorgaben dokumentiert.
+Im Folgenden bezeichnet eine \emph{Policy} eine einzelne Vorgabe und ein \emph{Richtliniendokument} ein thematisch zusammengehöriges Dokument aus mehreren Policies.
+Die Gesamtheit aller Policies wird als \emph{Sicherheitsrichtlinien} bezeichnet.
 
 Auch bei IONOS ist ein \acs{isms} etabliert.
-Es umfasst derzeit rund 600 Sicherheitsrichtlinien, die sich an verschiedene Rollen und Aufgaben im Unternehmen richten, etwa an die Entwicklung, den Betrieb oder alle Mitarbeitenden.
+Es umfasst derzeit rund 500 Policies, die in Richtliniendokumenten gebündelt sind und sich an verschiedene Rollen und Aufgaben im Unternehmen richten, etwa an die Entwicklung, den Betrieb oder alle Mitarbeitenden.
 
-Bislang werden die Richtlinien als Fließtext in einem Ticketsystem verwaltet und über Add-ons in ein Wikisystem übertragen, in dem sie der Belegschaft bereitgestellt werden.
-Dieses Vorgehen hat Grenzen: Die Richtlinien sind in dieser Form nur eingeschränkt maschinell auswertbar und nicht rollenspezifisch filterbar.
-Mitarbeitende müssen daher zunächst alle Richtlinien sichten, obwohl nur ein Teil für sie relevant ist.
+Bislang werden die Policies als Fließtext in einem Ticketsystem verwaltet und über Add-ons in ein Wikisystem übertragen, in dem sie der Belegschaft bereitgestellt werden.
+Dieses Vorgehen hat Grenzen: Die Policies sind in dieser Form nur eingeschränkt maschinell auswertbar und nicht rollenspezifisch filterbar.
+Mitarbeitende müssen daher zunächst alle Policies sichten, obwohl nur ein Teil für sie relevant ist.
 
-In einem \ac{isms} müssen Sicherheitsrichtlinien regelmäßig einer systematischen Überprüfung ihrer Aktualität und ihres Inhalts unterzogen werden, im Folgenden als \emph{Review} bezeichnet.
-Ein Review betrifft sowohl bestehende Richtlinien als auch neue Anforderungen, die neue Richtlinien erfordern.
-Bei Bedarf wird eine Richtlinie angepasst oder aufgehoben.
+In einem \ac{isms} müssen die Sicherheitsrichtlinien regelmäßig einer systematischen Überprüfung ihrer Aktualität und ihres Inhalts unterzogen werden, im Folgenden als \emph{Review} bezeichnet.
+Ein Review betrifft sowohl bestehende Policies als auch neue Anforderungen, die neue Policies erfordern.
+Bei Bedarf wird eine Policy angepasst oder aufgehoben.
 Bislang erfolgt auch der Review-Prozess über das Ticketsystem.
 Dort wird er jedoch schnell unübersichtlich, und Änderungsentwürfe (Drafts) werden in separaten Dokumenten finalisiert, bevor der Vorschlag im Ticketsystem zum Review eingereicht wird.
 
@@ -32,5 +33,35 @@ Daraus ergibt sich die Aufgabenstellung dieser Arbeit (siehe Abschnitt~\ref{sec:
 \section{Aufgabenstellung, Motivation und Forschungsfragen}
 \label{sec:aufgabenstellung}
 
+Ziel dieser Arbeit ist es, ein maschinenlesbares Policy-Management zu konzipieren und prototypisch zu erproben.
+Die Policies sollen dafür in ein strukturiertes Format überführt werden, das sowohl Menschen als auch Werkzeuge nutzen können.
+Das Format wird in einem Git-Repository versioniert verwaltet.
+Auf dieser Grundlage werden ein Review-Prozess mit automatisch erstelltem Changelog und die Bereitstellung für die Belegschaft entworfen.
+Außerdem wird an einem Beispiel untersucht, ob sich eine Policy automatisch gegen die Konfiguration eines Systems prüfen lässt.
+Die Umsetzung erfolgt exemplarisch an ausgewählten Richtliniendokumenten und nicht am gesamten Bestand.
+
+Die Motivation ergibt sich aus den beschriebenen Grenzen des heutigen Vorgehens.
+Fehler in der Pflege der Policies fallen nicht direkt auf, der Review-Prozess verteilt sich auf mehrere Dokumente, und der Changelog wird von Hand erstellt.
+Hinzu kommt, dass die Policies als Fließtext nur schwer weiterverarbeitet werden können, etwa für Filter nach Rollen oder für automatisierte Prüfungen.
+Dasselbe gilt für den Einsatz von KI. Ein strukturiertes Format könnte es Sprachmodellen ermöglichen, gezielt die relevanten Teile einer Policy zu lesen, statt den gesamten Fließtext zu verarbeiten. Ob und in welchem Umfang das tatsächlich zutrifft, wird in dieser Arbeit untersucht.
+Langfristig soll ein Team mit wenigen Fragen zu seinem Vorhaben ermitteln können, welche Policies für dieses gelten.
+Diese weiterführenden Stufen sind nicht Teil der Arbeit, die Arbeit legt jedoch die Grundlage dafür (siehe Abschnitt~\ref{sec:zielsetzung}).
+
+Die Arbeit folgt dem Ansatz des \ac{dsr}, bei dem ein Artefakt entworfen, umgesetzt und anschließend bewertet wird \cite{hevner_design_2004}.
+Daraus werden folgende Forschungsfragen abgeleitet:
+
+\begin{enumerate}
+    \item[\textbf{FF1}] Wie lassen sich textuelle Sicherheitsrichtlinien in eine maschinen- und LLM-lesbare, versioniert verwaltete Struktur überführen?
+    \item[\textbf{FF2}] Wie lassen sich Review-Prozess, Changelog und Bereitstellung der Sicherheitsrichtlinien auf dieser Grundlage gestalten?
+    \item[\textbf{FF3}] Wie weit trägt das Format eine automatisierte Compliance-Prüfung, und welchen Nutzen hat es für die Verarbeitung durch KI?
+\end{enumerate}
+
 \section{Aufbau der Arbeit}
 \label{sec:aufbau}
+
+Kapitel~\ref{kap:grundlagen} stellt die Grundlagen vor: Information Security Management, Policy as Code, etablierte Standards, die Verarbeitung strukturierter Daten durch Sprachmodelle sowie Design Science Research als methodischen Rahmen.
+Kapitel~\ref{kap:ist-zustand} analysiert die aktuelle Ablage der Policies und leitet daraus das Ziel und die Anforderungen der Arbeit ab.
+Kapitel~\ref{kap:konzept} beschreibt das Konzept: die Auswahl der Ablage, das Datenmodell, den Review-Prozess, die Bereitstellung und den Ansatz der automatisierten Compliance-Prüfung.
+Kapitel~\ref{kap:umsetzung} stellt die prototypische Umsetzung dar.
+Kapitel~\ref{kap:evaluation} bewertet die Ergebnisse anhand der Anforderungen und der Forschungsfragen.
+Kapitel~\ref{kap:fazit} fasst die Arbeit zusammen, bewertet sie kritisch und gibt einen Ausblick auf weiterführende Schritte.
