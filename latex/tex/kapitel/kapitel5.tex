@@ -59,7 +59,7 @@ Stufe 3 überprüft auf Konsistenz und Korrektheit über alle relevanten Dateien
 Hier wird z.B geprüft ob die vorhandenen IDs im Repository eindeutig sind, sowie dass jedes "includes" in einer section auch tatsächlich als shared Policy existiert.
 Ebenso wird überprüft ob die "höchsten" IDs für GLO und PAC korrekt in der ids.yaml geführt werden.
 
-Um das Skript auch später in einer Pipeline laufen lassen zu können und die Fehler effektiv beheben zu können wurden bestimmte Ausgaben festgelegt.
+Um das Skript auch später in einer Pipeline laufen lassen zu können und die Fehler effektiv beheben zu können wurden bestimmte Ausgaben festgelegt. Hierzu wurde ebenfalls eine minimale Pipeline erstellt, welche lediglich das Prüfskript
 Die Funde werden pro Datei gruppiert. Jeder Fund zeigt einen Schweregrad ([ERROR] oder [WARNING]), einen Code, wie z.B MISSING_FIELD oder DUPLICATE_KEY, und eine Meldung.
 Am Ende gibt es eine Zusammenfassung des gesamten Prüfvorgangs, welcher eine Aufstellung nach Art von Fehler anzeigt.
 
@@ -77,6 +77,19 @@ Der Prompt für das Erstellen des Skript ist im Anhang [Anhang | Prompt Prüfskr
 
 \section{Umsetzung der Bereitstellung}
 \label{sec:bereitstellung}
+
+Für die Beretistellung der Sicherheitsrichtlinien wurde sich für eine kleine Webseite entschieden. 
+Die Webseite zielt darauf ab dem Aufbau der bereits vorhandenen Wikiseiten so nah wie möglich zu kommen.
+
+Es wurde sich für eine leichte Variante in Form von statischen HTML Seiten entschieden, um unnötige Komplexität in der Webseite zu vermeiden.
+Dies gilt nicht nur für das Erstellen der Seite, sondern auch für das später geplante bereitstellen auf einem Server.
+
+Es gibt eine Übersichtsseite, welche alle vorhandenen Dokumente anzeigt. Ein Sicherheitsrichtliniendokument ist ein Ordner auf der obersten Ebene im Repository.
+Ein Skript [Anhang | Webseiten Skript] geht die Ordnerstruktur durch und erstellt für jeden Ordner auf oberster Ebene eine eigene HTML Datei.
+Aus der index.yaml und den jeweiligen section.yaml erhält das Skript die notwendigen Informationen, um ein strukturiertes Dokument zu erstellen.
+Die einzelnen Policies werden anhand ihres "order" Attributs an die richtige Stelle gepackt, so dass die Reihenfolge der Policies im Dokument stimmt.
+
+Das Skript erstellt zusätzlich einen Suchindex, der es ermöglicht nach spezifischen Policies oder Begriffen zu suchen, etwas das im alten System nicht so einfach war.
 
 \section{PoC: prototypische Compliance-Automatisierung}
 \label{sec:poc}
