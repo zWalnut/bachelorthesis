@@ -97,7 +97,9 @@ Getestet wurde es zunächst in einem temporären Repository mit künstlichen Än
 Bekannte Grenzen sind, dass Platzhalter aus \texttt{applies\_when} im Text nicht aufgelöst werden und \texttt{shared}-Policies, die in keinem Dokument eingebunden sind, im Changelog fehlen.
 
 Anschließend wurde der Review-Prozess (siehe Abschnitt~\ref{sec:review-update-prozess}) an einer Beispieländerung durchgespielt.
-% TODO: Beispieländerung nennen (welche Policy, was wurde geändert).
+Als Beispieländerung dient eine Policy (SECPOL-319) im Richtliniendokument „Security Policy -- Operations Security“. Sie verweist nur auf die Anforderungen an die Passwortqualität im Dokument „Security Policy -- User“. Der Verweis gilt dem gesamten Abschnitt „Password Quality Requirements“ mit den Policies SECPOL-820, 821, 822, 824, 823 und 782.
+Die Änderung ersetzt den Verweis durch die Einbindung dieser Policies. Der Text der Policy wurde so angepasst, dass er auf die eingebundenen Policies hinführt. Die sechs Policies liegen nun in \texttt{shared} und sind in beiden Dokumenten eingebunden. Ihre IDs und Texte bleiben unverändert.
+Die Änderung wurde mit KI-Unterstützung vorbereitet (Prompt siehe Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-beispielaenderung}).
 Das Repository ist mit den Schutzregeln für die Branches \texttt{main}, \texttt{prelive} und \texttt{update} eingerichtet [ABB: branch-schutz | Screenshot der Branch-Schutzregeln im Git-Repository].
 Zusätzlich gibt es eine kleine Pipeline mit zwei Jobs.
 Der erste Job führt das Prüfskript aus (siehe Abschnitt~\ref{sec:pruefskript}) und ist eine Pflichtprüfung für Merge-Requests. Ein Merge ist nur bei grüner Pipeline möglich.
@@ -116,9 +118,9 @@ Zur Veranschaulichung hat eine Person den Review und das Mergen übernommen, und
 
 Nach dem Merge nach \texttt{prelive} wurde der Changelog durch die Pipeline erzeugt und als Artefakt bereitgestellt [ABB: changelog-ergebnis | Screenshot des erzeugten Changelogs mit der Beispieländerung].
 Er vergleicht den neuen Stand mit dem letzten Release, ohne Release-Tag mit \texttt{main}, und zeigt die geänderte Policy mit altem und neuem Text.
-Damit entspricht er der Änderung, die im Review geprüft wurde.
+Damit entspricht er der Änderung, die im Review geprüft wurde. Der erzeugte Changelog steht im Anhang [ANHANG: changelog-beispiel | Markdown-Datei des erzeugten Changelogs der Beispieländerung].
 Die Ablage der Datei im Ordner \texttt{changelog} erfolgt anschließend von Hand.
-Zum Schluss wurde der Merge-Request von \texttt{prelive} nach \texttt{main} durchgeführt, mit dem die Änderung live geht. Die Beispieländerung wurde danach wieder zurückgenommen.
+Zum Schluss wurde der Merge-Request von \texttt{prelive} nach \texttt{main} durchgeführt, mit dem die Änderung live geht.
 
 \section{Umsetzung der Bereitstellung}
 \label{sec:bereitstellung}
@@ -153,31 +155,58 @@ Ein PDF je Richtliniendokument entsteht über die Druckfunktion des Browsers mit
 \section{PoC: prototypische Compliance-Automatisierung}
 \label{sec:poc}
 
-Für den PoC wurde beispielhaft ein imaginäres Team gewählt, welches sich mit der Nutzerverwaltung befasst. Das Team verwendet Keycloak um die Mitarbeiter-Konten zu verwalten und will nun die Passwortkonfiguration ihres Keycloak-Realms gegen die Policies überprüfen.
-Hierzu wurden zunächst relevante Policies mit den benötigten requirements erweitert. 
-Für diesen PoC wurden zwei Policies die zu überprüfen sind ausgewählt:
-- Policy mit Mindestlänge, sowie maximale Gültigkeit
-- Policy mit Mindestanforderungen der einzelnen Zeichenkategorien an das Passwort
+Für den PoC wurde beispielhaft ein imaginäres Team gewählt, das sich mit der Nutzerverwaltung befasst. Das Team verwendet Keycloak, um die Konten der Mitarbeiter zu verwalten, und will die Passwortkonfiguration seines Keycloak-Realms gegen die Policies prüfen.
+Das Szenario ist ein Beispiel für ein Team, das mit den bereitgestellten Policies arbeitet. Es bildet nicht die Umgebung im Unternehmen ab, und es wurde kein produktives System geprüft.
+Dazu wurden zunächst die relevanten Policies um die benötigten \texttt{requirements} erweitert.
+Für den PoC wurden zwei Policies ausgewählt, die geprüft werden:
+\begin{itemize}
+    \item Policy mit Mindestlänge und maximaler Gültigkeit des Passworts, mit einer Ausnahme für Konten, die nur mit Multi-Faktor-Authentifizierung nutzbar sind
+    \item Policy mit Mindestanforderungen an die Zeichenkategorien des Passworts (drei von vier Kategorien)
+\end{itemize}
 
-Das Prüfskript wurde mit Hilfe von KI erstellt. Das Skript mappt zunächst die Attribute aus der Policy auf die tatsächlichen Namen der Attribute des Zielsystems, hier KeyCloak.
-% TODO Prüfskript erklären
+Das Prüfskript wurde mit Hilfe von KI erstellt (Prompt siehe Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-compliance}).
+Es liegt bewusst nicht im Policy-Repository, sondern gehört dem imaginären Team [ANHANG: compliance-skript | Quelltext des Skripts check\_compliance.py].
+Die Policies enthalten nur generische Anforderungen, zum Beispiel \texttt{min\_length}, und keine Attributnamen eines bestimmten Systems.
+Das Skript ordnet diese Anforderungen den Einstellungen des Zielsystems zu, hier Keycloak.
+Es liest dafür eine Policy-Datei und den Export des Realms als JSON-Datei. Der Export enthält die Passwortrichtlinie, aber keine Benutzer und keine Geheimnisse.
+Die Zuordnung steht an einer Stelle im Skript, in einer Tabelle: \texttt{min\_length} wird zum Beispiel der Keycloak-Regel \texttt{length} zugeordnet, \texttt{max\_age\_months} der Regel \texttt{forceExpiredPasswordChange} und die Zeichenkategorien den Regeln \texttt{upperCase}, \texttt{lowerCase}, \texttt{digits} und \texttt{specialChars}.
+Schlüssel, die nicht in der Tabelle stehen, rät das Skript nicht, sondern meldet sie als nicht prüfbar.
+Für jede Anforderung gibt das Skript einen von drei Status aus:
+\begin{itemize}
+    \item \texttt{PASS}: Die Anforderung ist erfüllt.
+    \item \texttt{FAIL}: Die Anforderung ist nicht erfüllt. Die Meldung nennt den geforderten und den gefundenen Wert.
+    \item \texttt{MANUAL\_CHECK}: Das System kann die Anforderung nicht prüfen oder nicht abbilden. Ein Mensch muss sie prüfen. Die Meldung nennt den Grund.
+\end{itemize}
+Am Ende folgt eine Zusammenfassung, die die drei Status getrennt zählt.
+Der Exit-Code ist 0, wenn kein \texttt{FAIL} auftritt, 1 bei mindestens einem \texttt{FAIL} und 2 bei einem internen Fehler. Ein \texttt{MANUAL\_CHECK} allein ändert den Exit-Code nicht, damit eine Pipeline nicht an etwas scheitert, das ein Mensch klären muss. Hat eine Policy keine \texttt{requirements}, weist das Skript darauf hin, dass nichts geprüft wurde. Der Freitext einer Policy wird nie ausgewertet.\footnote{KI-Vorlage (Claude, Anthropic, 22.12.2026). Die Beschreibung des Prüfskripts wird vom Autor überarbeitet.}
 
-Getestet wurden fünf verschiedene Versionen einer Keycloack Konfiguration, um zu sehen, was alles als valide gilt bzw. die Policy "erfüllt".
-- eine fehlerhafte Konfiguration, welche keine der Anforderungen erfüllt. Mit dieser Konfiguration ist die Mindestlänge unterschritten, die maximale Gültigkeit geht zu lange, sowie die Mindestanforderungen an die Zeichenkategorien ist nicht gegeben [Anhang | Konfiguration Fail all].
-- eine fehlerhafte Konfiguration, welche nur die Mindestlänge bzw nur eine Policy nicht besteht [Anhang | Screenshot]
-- eine Konfiguration, welche beide Policies erfüllt, jedoch nur drei von vier Zeichenanforderungen enthält [Anhang | Screenshot]
-- eine Konfiguration, welche beide Policies erfüllt, und vier von vier Zeichenanforderungen enthält [Anhang | Screenshot]
-- eine Konfiguration, welche beide Policies erfüllt, hierbei jedoch die Mindestlänge und Auslaufdatum so gesetzt sind, dass das erste Requirement nicht mehr relevant wird [Anhang | Screenshot]
+Das Skript trifft dabei einige Annahmen, die für den PoC bewusst einfach gehalten sind:
+\begin{itemize}
+    \item Ein Monat entspricht 30 Tagen, weil Keycloak die Gültigkeit in Tagen angibt.
+    \item Keycloak kennt nur einen Wert für die Gültigkeit im gesamten Realm, die Policy staffelt sie aber nach der Passwortlänge. Das Skript prüft den Wert deshalb gegen jede Stufe, die im Realm erreichbar ist. Sind Passwörter unter 15 Zeichen zugelassen, muss der Wert auch die Grenze für diese Passwörter einhalten.
+    \item Eine Zeichenkategorie gilt als erzwungen, wenn die zugehörige Regel auf mindestens 1 steht. „Drei von vier Kategorien“ ist erfüllt, wenn der Realm mindestens drei Kategorien erzwingt. Die Auslegung „mindestens ein Zeichen je Kategorie“ stammt vom Autor.
+    \item Die Ausnahme für Konten, die nur mit Multi-Faktor-Authentifizierung nutzbar sind, lässt sich nicht prüfen, weil die Passwortrichtlinie für den ganzen Realm gilt. Das Skript meldet sie als \texttt{MANUAL\_CHECK}.
+\end{itemize}
+Das Skript prüft die Konfiguration, nicht die vorhandenen Passwörter. Es zeigt, was Keycloak beim Setzen eines Passworts erzwingt.
 
-Wie sinnvoll einzelne Umsetzungen sind bzw. wie gut Policies tatsächlich abdeckbar sind, sowie die Ergebnisse der Durchläufe sind in Kapitel 6 Ergebnisse [Ref zu Kapitel] genauer erläutert.
+Getestet wurden fünf Versionen einer Keycloak-Konfiguration, um zu sehen, was als valide gilt und die Policies erfüllt.
+Die Konfigurationen wurden aus der lokalen Keycloak-Instanz exportiert, nachdem die Passwortregeln in der Administrationsoberfläche gesetzt wurden:
+\begin{itemize}
+    \item Eine Konfiguration, die keine der Anforderungen erfüllt. Die Mindestlänge ist zu kurz, die maximale Gültigkeit zu lang, und es gibt nur zwei von vier Zeichenkategorien [ANHANG: konfig-fail-all | Regel \texttt{passwordPolicy} der Konfiguration fail-all und Ausgabe des Prüfskripts].
+    \item Eine Konfiguration, die die Policy zu Länge und Gültigkeit nicht erfüllt (Werte wie zuvor), die Policy zu den Zeichenkategorien aber mit drei von vier Zeichenkategorien erfüllt [ANHANG: konfig-fail-length | Regel \texttt{passwordPolicy} der Konfiguration fail-length und Ausgabe des Prüfskripts].
+    \item Eine Konfiguration, die beide Policies erfüllt, mit drei von vier Zeichenkategorien [ANHANG: konfig-pass | Regel \texttt{passwordPolicy} der Konfiguration pass und Ausgabe des Prüfskripts].
+    \item Eine Konfiguration, die beide Policies erfüllt, mit allen vier Zeichenkategorien [ANHANG: konfig-pass-all | Regel \texttt{passwordPolicy} der Konfiguration pass-all und Ausgabe des Prüfskripts].
+    \item Eine Konfiguration, die beide Policies erfüllt, bei der Mindestlänge und Gültigkeit aber so gesetzt sind, dass die Anforderung für Passwörter unter 15 Zeichen nicht mehr relevant ist [ANHANG: konfig-pass-long | Regel \texttt{passwordPolicy} der Konfiguration pass-long und Ausgabe des Prüfskripts].
+\end{itemize}
+
+Wie sinnvoll die einzelnen Umsetzungen sind, wie gut sich Policies überhaupt abdecken lassen und welche Ergebnisse die Durchläufe hatten, wird in Kapitel~\ref{kap:evaluation} erläutert.
 
 \section{Methodik der Softwareentwicklung mit KI-Assistenten}
 \label{sec:methodik-ki}
 
-Um verantwortungsvollen Umgang bei der Nutzung von KI-Assistenten für die Entwicklung zu gewähren wurde ein eigener Ablauf verwendet.
-Zunächst wurde ein Prompt entworfen und geschrieben, welcher dann in einen KI-Agenten gegeben wurde (hier Claude Code).
-Nachdem der Agent den Prompt umgesetzt hat, kamen weitere unabhängige Agenten ohne den Prompt im Kontext zur Überprüfung zum Einsatz. Wie viele ist abhängig von der Größe des zu erstellenden Codes.
-Diese Agenten korrigieren einfachere und deterministische Fehler direkt, wobei größere Probleme in einer Zusammenfassung dem Autor zur Verfügung gestellt wurde.
-Hier wurden dann vom Autor entschieden, wie diese Probleme gelöst werden sollten.
-Letzendlich wurde der Code auch stichprobenartig (je nach Größte auch komplett) manuell gesichtet, um die Qualität des Codes sicherzustellen.
-Die Entscheidungen und Anweisungen gingen vom Autor aus, lediglich die Umsetzung bzw. das Schreiben des Codes wurde an den Agenten ausgelagert.
+Um KI-Assistenten bei der Entwicklung verantwortungsvoll einzusetzen, wurde ein fester Ablauf verwendet.
+Zunächst wurde ein Prompt entworfen und geschrieben, der dann an einen KI-Agenten ging (hier Claude Code).
+Nachdem der Agent den Prompt umgesetzt hatte, prüften weitere, unabhängige Agenten das Ergebnis, ohne den Prompt im Kontext zu haben. Wie viele es waren, hing von der Größe des Codes ab.
+Diese Agenten korrigierten einfachere und eindeutige Fehler direkt. Größere Probleme wurden dem Autor in einer Zusammenfassung vorgelegt, und er entschied, wie sie gelöst werden.
+Zuletzt wurde der Code stichprobenartig, bei kleineren Skripten auch vollständig, manuell durchgesehen, um die Qualität sicherzustellen.
+Die Entscheidungen und Anweisungen gingen vom Autor aus. Ausgelagert wurde nur die Umsetzung, also das Schreiben des Codes.
