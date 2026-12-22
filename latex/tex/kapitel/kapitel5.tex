@@ -153,5 +153,31 @@ Ein PDF je Richtliniendokument entsteht über die Druckfunktion des Browsers mit
 \section{PoC: prototypische Compliance-Automatisierung}
 \label{sec:poc}
 
+Für den PoC wurde beispielhaft ein imaginäres Team gewählt, welches sich mit der Nutzerverwaltung befasst. Das Team verwendet Keycloak um die Mitarbeiter-Konten zu verwalten und will nun die Passwortkonfiguration ihres Keycloak-Realms gegen die Policies überprüfen.
+Hierzu wurden zunächst relevante Policies mit den benötigten requirements erweitert. 
+Für diesen PoC wurden zwei Policies die zu überprüfen sind ausgewählt:
+- Policy mit Mindestlänge, sowie maximale Gültigkeit
+- Policy mit Mindestanforderungen der einzelnen Zeichenkategorien an das Passwort
+
+Das Prüfskript wurde mit Hilfe von KI erstellt. Das Skript mappt zunächst die Attribute aus der Policy auf die tatsächlichen Namen der Attribute des Zielsystems, hier KeyCloak.
+% TODO Prüfskript erklären
+
+Getestet wurden fünf verschiedene Versionen einer Keycloack Konfiguration, um zu sehen, was alles als valide gilt bzw. die Policy "erfüllt".
+- eine fehlerhafte Konfiguration, welche keine der Anforderungen erfüllt. Mit dieser Konfiguration ist die Mindestlänge unterschritten, die maximale Gültigkeit geht zu lange, sowie die Mindestanforderungen an die Zeichenkategorien ist nicht gegeben [Anhang | Konfiguration Fail all].
+- eine fehlerhafte Konfiguration, welche nur die Mindestlänge bzw nur eine Policy nicht besteht [Anhang | Screenshot]
+- eine Konfiguration, welche beide Policies erfüllt, jedoch nur drei von vier Zeichenanforderungen enthält [Anhang | Screenshot]
+- eine Konfiguration, welche beide Policies erfüllt, und vier von vier Zeichenanforderungen enthält [Anhang | Screenshot]
+- eine Konfiguration, welche beide Policies erfüllt, hierbei jedoch die Mindestlänge und Auslaufdatum so gesetzt sind, dass das erste Requirement nicht mehr relevant wird [Anhang | Screenshot]
+
+Wie sinnvoll einzelne Umsetzungen sind bzw. wie gut Policies tatsächlich abdeckbar sind, sowie die Ergebnisse der Durchläufe sind in Kapitel 6 Ergebnisse [Ref zu Kapitel] genauer erläutert.
+
 \section{Methodik der Softwareentwicklung mit KI-Assistenten}
 \label{sec:methodik-ki}
+
+Um verantwortungsvollen Umgang bei der Nutzung von KI-Assistenten für die Entwicklung zu gewähren wurde ein eigener Ablauf verwendet.
+Zunächst wurde ein Prompt entworfen und geschrieben, welcher dann in einen KI-Agenten gegeben wurde (hier Claude Code).
+Nachdem der Agent den Prompt umgesetzt hat, kamen weitere unabhängige Agenten ohne den Prompt im Kontext zur Überprüfung zum Einsatz. Wie viele ist abhängig von der Größe des zu erstellenden Codes.
+Diese Agenten korrigieren einfachere und deterministische Fehler direkt, wobei größere Probleme in einer Zusammenfassung dem Autor zur Verfügung gestellt wurde.
+Hier wurden dann vom Autor entschieden, wie diese Probleme gelöst werden sollten.
+Letzendlich wurde der Code auch stichprobenartig (je nach Größte auch komplett) manuell gesichtet, um die Qualität des Codes sicherzustellen.
+Die Entscheidungen und Anweisungen gingen vom Autor aus, lediglich die Umsetzung bzw. das Schreiben des Codes wurde an den Agenten ausgelagert.
