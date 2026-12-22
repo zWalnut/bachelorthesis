@@ -4,19 +4,81 @@
 \section{Auswahl der Policy-Subsets}
 \label{sec:policy-subsets}
 
-\section{Überführung in das Zielformat (KI-gestützt mit Claude Code und Atlassian-MCP)}
+Bei rund 500 Policies ist es durchaus nicht einfach eine geeignete Auswahl eines Subsets zu treffen.
+Der Fokus lag auf Policies, welche eventuell requirements als Attribut bekommen können. Policies, welche konkrete Zahlen oder Vorgaben enthalten sind hier ins engere Raster gefallen.
+Hierzu wurden die Policies grob gesichtet, aus der Erfahrung heraus auch genauer an einigen Stellen geschaut.
+Zunächst waren ca. 20 Policies geplant, die mit in den PoC übernommen werden.
+20 aussagekräftige Policies zu finden ist relativ schwer. Zusätzlich werden die Policies in Sicherheitsrichtliniendokumenten verwaltet. 
+Einzelne Policies zu nehmen würde diese eventuell aus dem Kontext ziehen und das Endergebnis nicht korrekt abbilden.
+Demnach wurde sich dazu entschieden zwei von sechzehn Sicherheitsrichtliniendokumenten zu überführen.
+Ausgewählt wurden die "Security Policy - User", sowie die "Security Policy - Operations Security". Diese enthalten sowohl technische als auch rein organisatorische Policies.
+Die technischen können für den weiteren Teil des PoC verwendet werden, wohingegen die organisatorischen Policies die ausgewählte Form der Beretistellung realistisch befüllen können.
+Diese beiden Dokumente enthalten ungefähr 200 Policies.
+
+\section{Überführung in das Zielformat}
 \label{sec:ueberfuehrung}
+
+Um die ausgewählten in das Zielformat zu überführen wurde KI zur Unterstützung genommen. 
+Da das manuelle Überführen eine eintönige und lange dauernde Tätigkeit wäre, wurde sich entschieden dies mit KI zu beschleunigen.
+So konnten statt der ursprünglich geplanten 20 Policies nun rund 200 Policies in das neue Format überführt werden.
+Verwendet wurde hier zu Claude Code mit direktem Zugriff auf das Repository.
+Um die Wikiseiten und die Policies aus den Tickets zu erhalten wurde Claude Code der MCP des Wiki- und Ticketsystemherstellers zur Verfügung gestellt.
+Die Vorgehensweise wird hier erklärt, der Prompt für den Agent ist jedoch auch in [Anhang | Prompt Überführung] zu finden.
+Der Agent geht zunächst auf die Wikiseite die ihm zur Verfügung gestellt wird.
+Auf dieser Seite holt er sich die Struktur der Seite, in diesem Fall die einzelnen Kapitel und Unterkapitel, sowie die Positionen der einzelnen Policies.
+Diese Kapitel werden später die Unterordner.
+Hat der Agent die Struktur des Dokuments erfasst geht er nacheinander in die einzelnen, auf der Wikiseite verlinkten, Tickets der Policies.
+Aus dem Policy-Ticket entnimmt der Agent den englischen Text der Policy, bereits zugewiesenen Tags und eventuelle complianceund die alte ID.
+Diese überführt der Agent anschließend in das neue YAML-Format.
+Anschließend wurde die Richtigkeit der einzelnen Policies stichprobenartig geprüft und bestätigt. Es sind keine Fehler bei der Überführung aufgefallen.
 
 \section{Prüfskript für die YAML-Dateien}
 \label{sec:pruefskript}
 
+Da die YAML-Dateien später bearbeitet werden, kann es durchaus sein, dass sich Leichtsinnsfehler einschleichen.
+Hierzu können z.B falsche Einrückung, eine fehlende Klammer oder gar ein falscher Name der Datei.
+Um diese Fehler rechtzeitig zu bemerken und zu beheben wird ein Prüfskript geschrieben, welches in der Git-Pipeline automatisch läuft.
+Das Prüfskript überprüft folgende Aspekte in Stufen pro Datei im Repository:
+
+- Syntax
+- Struktur je Datei
+- Prüfung über mehrere Dateien
+
+Zunächst lädt das Skript die Dateien in den relevanten Ordnern
+Anschließend wird die YAML-Syntax mit PyYAML geprüft.
+Stufe 2 überprüft die Struktur der Datei. 
+Hierbei werden alle wichtigen Details der jeweiligen Dateitypen überprüft.
+Eine Policy-Datei, also eine PAC-n.yaml wird beispielsweise darauf geprüft ob alle Pflichtfelder vorhanden sind, 
+die Werte in den einzelnen Feldern das richtige Muster (z.B PAC-n statt PACn oder PAC_n) haben und ob nur zugelassen Werte in den Feldern stehen.
+Ebenso wird bei vorhandenen requirements überprüft, ob es eine id, sowie eine rule gibt. Zusätzlich wird überprüft ob Platzhalter im Text auf ein vorhandenes Feld zeigen.
+
+Eine Section.yaml wird auf vorhandenen Titel und eingebundene shared Policies geprüft.
+Eine index.yaml wird auf die Dokumentenmetadaten überprüft.
+
+Stufe 3 überprüft auf Konsistenz und Korrektheit über alle relevanten Dateien.
+Hier wird z.B geprüft ob die vorhandenen IDs im Repository eindeutig sind, sowie dass jedes "includes" in einer section auch tatsächlich als shared Policy existiert.
+Ebenso wird überprüft ob die "höchsten" IDs für GLO und PAC korrekt in der ids.yaml geführt werden.
+
+Um das Skript auch später in einer Pipeline laufen lassen zu können und die Fehler effektiv beheben zu können wurden bestimmte Ausgaben festgelegt.
+Die Funde werden pro Datei gruppiert. Jeder Fund zeigt einen Schweregrad ([ERROR] oder [WARNING]), einen Code, wie z.B MISSING_FIELD oder DUPLICATE_KEY, und eine Meldung.
+Am Ende gibt es eine Zusammenfassung des gesamten Prüfvorgangs, welcher eine Aufstellung nach Art von Fehler anzeigt.
+
+Es gibt drei Exit-Codes, die der Pipeline mitteilen, wie das Skript ausgegangen ist:
+- 0: keine Errors (Pipeline besteht, Warnungen sind erlaubt)
+- 1: mindestens ein Error (Pipeline schlägt fehl)
+- 2: interner Fehler im Skript (Pipeline schlägt fehl)
+
+Das gesamte Prüfskript ist im Anhang [Anhang | Prüfskript] zu finden.
+Um ein solches umfangreiches Skript im Umfang der Arbeit und im Stil der aktuellen Zeit zu schreiben wurde KI-Hilfe verwendet.
+Der Prompt für das Erstellen des Skript ist im Anhang [Anhang | Prompt Prüfskript] zu finden.
+
 \section{Changelog und Beispieländerung durch den Review-Prozess}
 \label{sec:changelog}
 
-\section{Umsetzung der Bereitstellung (Webseite, PDF)}
+\section{Umsetzung der Bereitstellung}
 \label{sec:bereitstellung}
 
-\section{PoC: prototypische Compliance-Automatisierung (Beispiel SECPOL-821)}
+\section{PoC: prototypische Compliance-Automatisierung}
 \label{sec:poc}
 
 \section{Methodik der Softwareentwicklung mit KI-Assistenten}
