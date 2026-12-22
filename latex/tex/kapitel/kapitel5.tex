@@ -4,92 +4,151 @@
 \section{Auswahl der Policy-Subsets}
 \label{sec:policy-subsets}
 
-Bei rund 500 Policies ist es durchaus nicht einfach eine geeignete Auswahl eines Subsets zu treffen.
-Der Fokus lag auf Policies, welche eventuell requirements als Attribut bekommen können. Policies, welche konkrete Zahlen oder Vorgaben enthalten sind hier ins engere Raster gefallen.
-Hierzu wurden die Policies grob gesichtet, aus der Erfahrung heraus auch genauer an einigen Stellen geschaut.
-Zunächst waren ca. 20 Policies geplant, die mit in den PoC übernommen werden.
-20 aussagekräftige Policies zu finden ist relativ schwer. Zusätzlich werden die Policies in Sicherheitsrichtliniendokumenten verwaltet. 
-Einzelne Policies zu nehmen würde diese eventuell aus dem Kontext ziehen und das Endergebnis nicht korrekt abbilden.
-Demnach wurde sich dazu entschieden zwei von sechzehn Sicherheitsrichtliniendokumenten zu überführen.
-Ausgewählt wurden die "Security Policy - User", sowie die "Security Policy - Operations Security". Diese enthalten sowohl technische als auch rein organisatorische Policies.
-Die technischen können für den weiteren Teil des PoC verwendet werden, wohingegen die organisatorischen Policies die ausgewählte Form der Beretistellung realistisch befüllen können.
-Diese beiden Dokumente enthalten ungefähr 200 Policies.
+Bei rund 500 Policies ist es nicht einfach, ein geeignetes Subset auszuwählen.
+Der Fokus lag auf Policies, die voraussichtlich einen Block \texttt{requirements} erhalten können. Policies mit konkreten Zahlen oder Vorgaben kamen dafür besonders in Frage.
+Dazu wurden die Policies zunächst grob gesichtet und an einigen Stellen aus der Erfahrung heraus genauer betrachtet.
+
+Ursprünglich waren etwa 20 Policies für den PoC geplant. Aussagekräftige Policies in dieser Zahl zu finden, ist jedoch schwierig.
+Zusätzlich werden die Policies in Richtliniendokumenten verwaltet. Einzelne Policies auszuwählen würde sie aus ihrem Kontext lösen, und das Ergebnis würde den Bestand nicht korrekt abbilden.
+Daher wurde entschieden, zwei von sechzehn Richtliniendokumenten zu überführen.
+Ausgewählt wurden die Dokumente „Security Policy -- User“ und „Security Policy -- Operations Security“. Sie enthalten sowohl technische als auch rein organisatorische Policies.
+Die technischen Policies können für den weiteren Teil des PoC verwendet werden, die organisatorischen füllen die gewählte Form der Bereitstellung realistisch.
+Beide Dokumente enthalten zusammen 196 Policies.
 
 \section{Überführung in das Zielformat}
 \label{sec:ueberfuehrung}
 
-Um die ausgewählten in das Zielformat zu überführen wurde KI zur Unterstützung genommen. 
-Da das manuelle Überführen eine eintönige und lange dauernde Tätigkeit wäre, wurde sich entschieden dies mit KI zu beschleunigen.
-So konnten statt der ursprünglich geplanten 20 Policies nun rund 200 Policies in das neue Format überführt werden.
-Verwendet wurde hier zu Claude Code mit direktem Zugriff auf das Repository.
-Um die Wikiseiten und die Policies aus den Tickets zu erhalten wurde Claude Code der MCP des Wiki- und Ticketsystemherstellers zur Verfügung gestellt.
-Die Vorgehensweise wird hier erklärt, der Prompt für den Agent ist jedoch auch in [Anhang | Prompt Überführung] zu finden.
-Der Agent geht zunächst auf die Wikiseite die ihm zur Verfügung gestellt wird.
-Auf dieser Seite holt er sich die Struktur der Seite, in diesem Fall die einzelnen Kapitel und Unterkapitel, sowie die Positionen der einzelnen Policies.
-Diese Kapitel werden später die Unterordner.
-Hat der Agent die Struktur des Dokuments erfasst geht er nacheinander in die einzelnen, auf der Wikiseite verlinkten, Tickets der Policies.
-Aus dem Policy-Ticket entnimmt der Agent den englischen Text der Policy, bereits zugewiesenen Tags und eventuelle complianceund die alte ID.
-Diese überführt der Agent anschließend in das neue YAML-Format.
-Anschließend wurde die Richtigkeit der einzelnen Policies stichprobenartig geprüft und bestätigt. Es sind keine Fehler bei der Überführung aufgefallen.
+Zur Überführung der ausgewählten Richtliniendokumente in das Zielformat wurde KI eingesetzt.
+Da eine manuelle Überführung eintönig und zeitaufwendig wäre, wurde entschieden, sie mit KI zu beschleunigen.
+So konnten statt der ursprünglich geplanten 20 Policies 196 Policies in das neue Format überführt werden.
+Verwendet wurde Claude Code mit direktem Zugriff auf das Repository.
+Um die Wikiseiten und die Policies aus den Tickets zu erhalten, wurde Claude Code der MCP-Server des Herstellers des Wiki- und Ticketsystems zur Verfügung gestellt. Der Zugriff war ausschließlich lesend.
+Das Vorgehen wird im Folgenden erklärt. Der Prompt für den Agenten steht im Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-ueberfuehrung}.
+
+Der Agent ruft zunächst die Wikiseite auf, die ihm zur Verfügung gestellt wird.
+Dort entnimmt er die Struktur der Seite, also die Kapitel und Unterkapitel, sowie die Positionen der einzelnen Policies.
+Die Kapitel und Unterkapitel werden später zu den Unterordnern.
+Hat der Agent die Struktur des Dokuments erfasst, öffnet er nacheinander die auf der Wikiseite verlinkten Tickets der Policies.
+Aus einem Policy-Ticket entnimmt er den englischen Text der Policy, die alte ID (den Ticket-Key), den Status und, sofern vorhanden, das Feld „Relation“, das als \texttt{compliance\_mappings} übernommen wird.
+Die Werte aus „Relation“ wurden dabei ungeprüft übernommen.
+Das Ticketsystem enthält keine Rollenzuordnung. Rollen und Labels werden daher nur gesetzt, wenn sie in der Konfigurationsliste stehen, ansonsten bleiben sie leer. Das Feld \texttt{contexts} bleibt bei der Überführung leer.
+Der Agent überführt die Inhalte anschließend in das neue YAML-Format.
+Der Text der Policy wird dabei wörtlich übernommen und nicht umformuliert. Beispiele (Examples) in den Policy-Texten wurden nicht übernommen.
+
+Anschließend wurde der YAML-Text stichprobenartig nebeneinander mit dem Originaltext verglichen. Dabei sind keine Abweichungen aufgefallen.
 
 \section{Prüfskript für die YAML-Dateien}
 \label{sec:pruefskript}
 
-Da die YAML-Dateien später bearbeitet werden, kann es durchaus sein, dass sich Leichtsinnsfehler einschleichen.
-Hierzu können z.B falsche Einrückung, eine fehlende Klammer oder gar ein falscher Name der Datei.
-Um diese Fehler rechtzeitig zu bemerken und zu beheben wird ein Prüfskript geschrieben, welches in der Git-Pipeline automatisch läuft.
-Das Prüfskript überprüft folgende Aspekte in Stufen pro Datei im Repository:
+Da die YAML-Dateien später bearbeitet werden, können sich leicht Flüchtigkeitsfehler einschleichen.
+Dazu gehören zum Beispiel eine falsche Einrückung, eine fehlende Klammer oder ein falscher Dateiname.
+Um solche Fehler rechtzeitig zu bemerken und zu beheben, wurde ein Prüfskript geschrieben, das in der Git-Pipeline läuft.
 
-- Syntax
-- Struktur je Datei
-- Prüfung über mehrere Dateien
+Das Skript prüft jede Datei im Repository in drei Stufen:
 
-Zunächst lädt das Skript die Dateien in den relevanten Ordnern
-Anschließend wird die YAML-Syntax mit PyYAML geprüft.
-Stufe 2 überprüft die Struktur der Datei. 
-Hierbei werden alle wichtigen Details der jeweiligen Dateitypen überprüft.
-Eine Policy-Datei, also eine PAC-n.yaml wird beispielsweise darauf geprüft ob alle Pflichtfelder vorhanden sind, 
-die Werte in den einzelnen Feldern das richtige Muster (z.B PAC-n statt PACn oder PAC_n) haben und ob nur zugelassen Werte in den Feldern stehen.
-Ebenso wird bei vorhandenen requirements überprüft, ob es eine id, sowie eine rule gibt. Zusätzlich wird überprüft ob Platzhalter im Text auf ein vorhandenes Feld zeigen.
+\begin{itemize}
+    \item Syntax
+    \item Struktur je Datei
+    \item Konsistenz über mehrere Dateien
+\end{itemize}
 
-Eine Section.yaml wird auf vorhandenen Titel und eingebundene shared Policies geprüft.
-Eine index.yaml wird auf die Dokumentenmetadaten überprüft.
+Zunächst lädt das Skript die Dateien in den relevanten Ordnern.
+Anschließend wird in Stufe 1 die YAML-Syntax mit PyYAML geprüft.
+Stufe 2 prüft die Struktur der jeweiligen Datei, also alle wichtigen Details des Dateityps.
+Eine Policy-Datei (\texttt{PAC-n.yaml}) wird zum Beispiel darauf geprüft, ob alle Pflichtfelder vorhanden sind, ob die Werte das richtige Muster haben (zum Beispiel PAC-n statt PACn oder PAC\_n) und ob nur zugelassene Werte in den Feldern stehen.
+Bei vorhandenen \texttt{requirements} wird zusätzlich geprüft, ob eine \texttt{id} und eine \texttt{rule} vorhanden sind und ob die Platzhalter im Text auf ein vorhandenes Feld verweisen.
+Eine \texttt{section.yaml} wird auf einen vorhandenen Titel und auf eingebundene \texttt{shared}-Policies geprüft, eine \texttt{index.yaml} auf die Metadaten des Dokuments.
+Stufe 3 prüft die Konsistenz und Korrektheit über alle relevanten Dateien hinweg.
+Hier wird zum Beispiel geprüft, ob die IDs im Repository eindeutig sind und ob jedes \texttt{includes} in einer Section auf eine vorhandene \texttt{shared}-Policy verweist.
+Außerdem wird geprüft, ob die jeweils höchsten IDs für GLO und PAC in der \texttt{ids.yaml} korrekt geführt werden.
 
-Stufe 3 überprüft auf Konsistenz und Korrektheit über alle relevanten Dateien.
-Hier wird z.B geprüft ob die vorhandenen IDs im Repository eindeutig sind, sowie dass jedes "includes" in einer section auch tatsächlich als shared Policy existiert.
-Ebenso wird überprüft ob die "höchsten" IDs für GLO und PAC korrekt in der ids.yaml geführt werden.
+Damit das Skript in einer Pipeline laufen kann und Fehler effektiv behoben werden können, wurde die Ausgabe festgelegt.
+Die Funde werden pro Datei gruppiert. Jeder Fund zeigt einen Schweregrad (\texttt{[ERROR]} oder \texttt{[WARNING]}), einen Code wie \texttt{MISSING\_FIELD} oder \texttt{DUPLICATE\_KEY} und eine Meldung.
+Am Ende gibt es eine Zusammenfassung des gesamten Prüfvorgangs mit einer Aufstellung nach Art des Fehlers [ABB: pruefskript-ausgabe | Screenshots der Konsolenausgabe: Lauf ohne Fehler und Lauf mit absichtlich eingebautem Fehler].
 
-Um das Skript auch später in einer Pipeline laufen lassen zu können und die Fehler effektiv beheben zu können wurden bestimmte Ausgaben festgelegt. Hierzu wurde ebenfalls eine minimale Pipeline erstellt, welche lediglich das Prüfskript
-Die Funde werden pro Datei gruppiert. Jeder Fund zeigt einen Schweregrad ([ERROR] oder [WARNING]), einen Code, wie z.B MISSING_FIELD oder DUPLICATE_KEY, und eine Meldung.
-Am Ende gibt es eine Zusammenfassung des gesamten Prüfvorgangs, welcher eine Aufstellung nach Art von Fehler anzeigt.
+Drei Exit-Codes teilen der Pipeline mit, wie das Skript beendet wurde:
+\begin{itemize}
+    \item 0: keine Errors (die Pipeline besteht, Warnungen sind erlaubt)
+    \item 1: mindestens ein Error (die Pipeline schlägt fehl)
+    \item 2: interner Fehler im Skript (die Pipeline schlägt fehl)
+\end{itemize}
 
-Es gibt drei Exit-Codes, die der Pipeline mitteilen, wie das Skript ausgegangen ist:
-- 0: keine Errors (Pipeline besteht, Warnungen sind erlaubt)
-- 1: mindestens ein Error (Pipeline schlägt fehl)
-- 2: interner Fehler im Skript (Pipeline schlägt fehl)
+Dafür wurde eine minimale Pipeline erstellt. Sie führt immer das Prüfskript aus. Den Changelog erzeugt sie nur nach einem Merge auf \texttt{prelive} (siehe Abschnitt~\ref{sec:changelog}).
+Der Lauf über die überführten Dateien meldet keine Errors, sondern nur Warnungen zu den Versions- und Datumsangaben der Richtliniendokumente.
 
-Das gesamte Prüfskript ist im Anhang [Anhang | Prüfskript] zu finden.
-Um ein solches umfangreiches Skript im Umfang der Arbeit und im Stil der aktuellen Zeit zu schreiben wurde KI-Hilfe verwendet.
-Der Prompt für das Erstellen des Skript ist im Anhang [Anhang | Prompt Prüfskript] zu finden.
+Das gesamte Prüfskript steht im Anhang [Anhang | Prüfskript].
+Ein Skript dieses Umfangs wurde mit KI-Unterstützung geschrieben. Der Prompt dafür steht im Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-pruefskript}.
 
-\section{Changelog und Beispieländerung durch den Review-Prozess}
+\section[Changelog und Beispieländerung durch den Review-Prozess]{Changelog und Beispieländerung durch den Review-Prozess\footnote{KI-Vorlage (Claude, Anthropic, 22.12.2026). Der Abschnitt wird vom Autor überarbeitet.}}
 \label{sec:changelog}
+
+Nach einem Review muss nachvollziehbar sein, welche Policies sich geändert haben.
+Bislang wird der Changelog von Hand erstellt, wodurch ein Fehler oder eine vergessene Änderung kaum auffällt (siehe Kapitel~\ref{kap:ist-zustand}).
+Im neuen System wird der Changelog deshalb automatisch aus der Git-Historie erzeugt.
+
+Dafür wurde ein Skript geschrieben, das zwei Stände des Repositories vergleicht, in der Regel den letzten Release-Tag und den neuen Stand.
+Es erkennt neue, geänderte, archivierte und entfernte Policies anhand ihrer IDs.
+Bei geänderten Policies zeigt es den alten und den neuen Text an, der alte Text rot durchgestrichen und der neue grün.
+Änderungen, die nur die Metadaten betreffen, zum Beispiel Rollen oder Labels, stehen in einer eigenen, kleineren Tabelle.
+Das Ergebnis wird als HTML- und als Markdown-Datei geschrieben.
+Die Dateien sind für den Ordner \texttt{changelog} vorgesehen, in dem pro Jahr ein Unterordner angelegt wird.
+Auch dieses Skript wurde mit KI-Hilfe geschrieben (Prompt siehe Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-changelog}).
+Getestet wurde es zunächst in einem temporären Repository mit künstlichen Änderungen, darunter neue, geänderte und gelöschte Policies sowie reine Metadatenänderungen.
+Bekannte Grenzen sind, dass Platzhalter aus \texttt{applies\_when} im Text nicht aufgelöst werden und \texttt{shared}-Policies, die in keinem Dokument eingebunden sind, im Changelog fehlen.
+
+Anschließend wurde der Review-Prozess (siehe Abschnitt~\ref{sec:review-update-prozess}) an einer Beispieländerung durchgespielt.
+% TODO: Beispieländerung nennen (welche Policy, was wurde geändert).
+Das Repository ist mit den Schutzregeln für die Branches \texttt{main}, \texttt{prelive} und \texttt{update} eingerichtet [ABB: branch-schutz | Screenshot der Branch-Schutzregeln im Git-Repository].
+Zusätzlich gibt es eine kleine Pipeline mit zwei Jobs.
+Der erste Job führt das Prüfskript aus (siehe Abschnitt~\ref{sec:pruefskript}) und ist eine Pflichtprüfung für Merge-Requests. Ein Merge ist nur bei grüner Pipeline möglich.
+Der zweite Job erzeugt nach einem Merge nach \texttt{prelive} den Changelog und legt ihn als Artefakt des Jobs ab. Dort gibt der CISO die Änderungen frei, deshalb ist das der passende Zeitpunkt.
+Er wird nicht automatisch in das Repository committet, da die Branches \texttt{update} und \texttt{prelive} geschützt sind.
+Die Webseite wird nicht in der Pipeline gebaut, da im PoC weder ein Image noch ein Deployment erstellt wird.
+
+Zuerst wurde versucht, die Änderung direkt auf \texttt{main} zu pushen. Das wird abgelehnt [ABB: push-abgelehnt | Screenshot der Fehlermeldung im Terminal beim Push auf main].
+Die Schutzregeln greifen damit wie vorgesehen.
+
+Danach wurde der vorgesehene Weg genommen.
+Ein Autor erstellt die Änderung auf einem eigenen Branch und öffnet einen Merge-Request nach \texttt{update}.
+Die Pipeline prüft die Änderung, anschließend wird sie geprüft und gemergt [ABB: pipeline-gruen | Screenshot der grünen Pipeline im Merge-Request].
+Danach folgt der Merge-Request von \texttt{update} nach \texttt{prelive} [ABB: merge-request | Screenshot eines Merge-Requests mit Reviewer und Freigabe].
+Zur Veranschaulichung hat eine Person den Review und das Mergen übernommen, und zwar als Reviewer und als Maintainer. Im Regelbetrieb gibt der CISO die Änderung nach \texttt{prelive} frei (siehe Abschnitt~\ref{sec:review-update-prozess}).
+
+Nach dem Merge nach \texttt{prelive} wurde der Changelog durch die Pipeline erzeugt und als Artefakt bereitgestellt [ABB: changelog-ergebnis | Screenshot des erzeugten Changelogs mit der Beispieländerung].
+Er vergleicht den neuen Stand mit dem letzten Release, ohne Release-Tag mit \texttt{main}, und zeigt die geänderte Policy mit altem und neuem Text.
+Damit entspricht er der Änderung, die im Review geprüft wurde.
+Die Ablage der Datei im Ordner \texttt{changelog} erfolgt anschließend von Hand.
+Zum Schluss wurde der Merge-Request von \texttt{prelive} nach \texttt{main} durchgeführt, mit dem die Änderung live geht. Die Beispieländerung wurde danach wieder zurückgenommen.
 
 \section{Umsetzung der Bereitstellung}
 \label{sec:bereitstellung}
 
-Für die Beretistellung der Sicherheitsrichtlinien wurde sich für eine kleine Webseite entschieden. 
-Die Webseite zielt darauf ab dem Aufbau der bereits vorhandenen Wikiseiten so nah wie möglich zu kommen.
+Für die Bereitstellung der Sicherheitsrichtlinien wurde eine kleine Webseite gewählt.
+Sie orientiert sich so nah wie möglich am Aufbau der bereits vorhandenen Wikiseiten.
+Um unnötige Komplexität zu vermeiden, besteht die Webseite aus statischen HTML-Seiten.
+Das gilt nicht nur für die Erstellung, sondern auch für die später geplante Bereitstellung auf einem Server.
+Im PoC wird die Webseite lokal erzeugt. Ein Server und ein Deployment sind nicht Teil der Arbeit.
 
-Es wurde sich für eine leichte Variante in Form von statischen HTML Seiten entschieden, um unnötige Komplexität in der Webseite zu vermeiden.
-Dies gilt nicht nur für das Erstellen der Seite, sondern auch für das später geplante bereitstellen auf einem Server.
+Für die Erzeugung wurde ein eigenes Skript geschrieben und kein fertiger Generator wie MkDocs oder Hugo eingesetzt.
+Fertige Generatoren erwarten, dass die Ordner- und Dateistruktur der Navigation und Reihenfolge entspricht.
+Im Datenmodell steuern jedoch \texttt{includes}, \texttt{shared} und \texttt{order} die Struktur: Eine gemeinsame Policy liegt nur einmal in \texttt{shared} und erscheint in mehreren Richtliniendokumenten, und die Reihenfolge ergibt sich aus dem Attribut \texttt{order} und nicht aus den Dateinamen.
+Zusätzlich müssen die Platzhalter im Text mit den Werten aus den \texttt{requirements} gefüllt und der Dokumentkopf aus der \texttt{index.yaml} erzeugt werden.
+Mit einem fertigen Generator wäre dafür zusätzliche Vorverarbeitung nötig gewesen.
+Mit KI-Unterstützung lässt sich ein eigenes Skript dagegen schnell und einfach erstellen und bei Bedarf selbst anpassen.
+Der Prompt dafür steht im Anhang~\ref{anh:ki-prompts}, Abschnitt~\ref{ki:prompt-webseite}.
 
-Es gibt eine Übersichtsseite, welche alle vorhandenen Dokumente anzeigt. Ein Sicherheitsrichtliniendokument ist ein Ordner auf der obersten Ebene im Repository.
-Ein Skript [Anhang | Webseiten Skript] geht die Ordnerstruktur durch und erstellt für jeden Ordner auf oberster Ebene eine eigene HTML Datei.
-Aus der index.yaml und den jeweiligen section.yaml erhält das Skript die notwendigen Informationen, um ein strukturiertes Dokument zu erstellen.
-Die einzelnen Policies werden anhand ihres "order" Attributs an die richtige Stelle gepackt, so dass die Reihenfolge der Policies im Dokument stimmt.
+Es gibt eine Übersichtsseite, die alle vorhandenen Dokumente anzeigt. Ein Richtliniendokument ist ein Ordner auf der obersten Ebene im Repository.
+Das Skript durchläuft die Ordnerstruktur und erstellt für jeden Ordner auf der obersten Ebene eine eigene HTML-Datei.
+Aus der \texttt{index.yaml} und den jeweiligen \texttt{section.yaml} erhält das Skript die Informationen, die es für ein strukturiertes Dokument braucht.
+Der Dokumentkopf mit den Metadaten, der Document History und den Associated Documents erscheint ebenfalls auf der Seite.
+Die einzelnen Policies werden anhand ihres Attributs \texttt{order} an die richtige Stelle gesetzt, sodass die Reihenfolge im Dokument stimmt.
+Platzhalter im Text werden dabei durch die Werte aus den \texttt{requirements} ersetzt.
+Zu jeder Policy werden ihre ID, die alte ID aus dem Ticketsystem, der Status sowie Rollen und Labels angezeigt [ABB: webseite | Screenshot der Webseite: Übersichtsseite und ein Richtliniendokument].
 
-Das Skript erstellt zusätzlich einen Suchindex, der es ermöglicht nach spezifischen Policies oder Begriffen zu suchen, etwas das im alten System nicht so einfach war.
+Das Skript erstellt zusätzlich einen Suchindex. Damit lässt sich gezielt nach Policies oder Begriffen suchen, was im alten System nur eingeschränkt möglich war (siehe Kapitel~\ref{kap:ist-zustand}).
+Die Suche läuft im Browser, ohne Server: Sie filtert beim Tippen die Policies nach dem eingegebenen Wert. Mehrere Wörter müssen alle vorkommen, und auch nach der PAC-ID oder der alten ID im Ticketsystem kann gesucht werden. Die Treffer zeigen Dokument, Abschnitt und Textausschnitt und führen direkt zur Policy.
+Die Ausgabe liegt im Ordner \texttt{dist}, der nicht im Repository versioniert wird.
+Ein PDF je Richtliniendokument entsteht über die Druckfunktion des Browsers mit einem eigenen Druck-Stylesheet. Einen eigenen PDF-Export gibt es nicht.
 
 \section{PoC: prototypische Compliance-Automatisierung}
 \label{sec:poc}
